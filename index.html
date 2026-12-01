@@ -74,6 +74,8 @@ input.m{color:var(--cy);text-align:right}
 .ovtip{max-width:1000px;width:100%;margin:8px auto;color:var(--mut);font-size:14px}
 .ovimg{flex:1;overflow:auto;max-width:1000px;width:100%;margin:0 auto;-webkit-overflow-scrolling:touch}
 .ovimg img{width:100%;height:auto;display:block;border:1px solid #3a4351;border-radius:6px;-webkit-touch-callout:default}
+.aviso{max-width:1240px;margin:10px auto 0;margin-inline:max(3vw,8px);padding:10px 14px;border-radius:8px;background:#d62828;color:#fff;font-weight:700;font-size:16px;line-height:1.3;text-align:center;letter-spacing:.01em}
+@media(min-width:1300px){.aviso{margin-inline:auto}}
 .tabs{display:flex;gap:6px;max-width:1240px;margin:10px auto 0;padding:0 max(3vw,8px)}
 .tab{flex:1;max-width:220px}
 .tab.on{background:var(--cy);border-color:var(--cy);color:#0b1a1d}
@@ -111,6 +113,7 @@ input.m{color:var(--cy);text-align:right}
   <button id="b-copy">Copiar lista</button>
   <button id="b-clear" class="warn">Limpar</button>
 </header>
+<p class="aviso" role="note">TODAS AS MEDIDAS DEVERÃO ESTAR EM MILÍMETROS E A VISTA SEMPRE EXTERNA!</p>
 <nav class="tabs" aria-label="Abas">
   <button id="t-med" class="tab on" aria-pressed="true">Medidas</button>
   <button id="t-fot" class="tab" aria-pressed="false">Fotos <span id="nf"></span></button>
@@ -479,7 +482,7 @@ $('b-copy').addEventListener('click',async()=>{
 /* Folhas A4 em pé, fundo branco: 4 vãos por folha (2 x 2), depois a lista de medidas e as fotos (6 por folha).
    Cada folha vira uma imagem nítida; todas juntas viram um PDF, que o WhatsApp manda como documento, sem comprimir. */
 const PW={mag:'#b0179f',cy:'#0f8f9c',ink:'#1b1f24',mut:'#68717d',warn:'#c25e00',font:'Arial Narrow,Arial,Helvetica,sans-serif',box:'#f3f5f7',line:'#c9cfd7'};
-const PG={w:595,h:842,m:22,top:58,px:2000};
+const PG={w:595,h:842,m:22,top:84,px:2000};
 /* quadrinho embaixo do desenho: local, modelo, vidro, cor, puxador e rodapé (só o que foi preenchido) */
 const LADO={E:'esquerdo',D:'direito',A:'os dois lados'};
 function linhasQuadro(v){
@@ -555,7 +558,9 @@ function cabecalho(sec,i,n){
   const F=`font-family="${PW.font}"`,cl=cliente.trim(),d=new Date().toLocaleDateString('pt-BR');
   return `<text x="${PG.m}" y="32" font-size="19" font-weight="700" fill="${PW.ink}" ${F}>${esc((s=>s.length>32?s.slice(0,31)+'…':s)(cl||'Medição de vãos'))}</text>`+
     `<text x="${PG.w-PG.m}" y="32" font-size="12" fill="${PW.mut}" text-anchor="end" ${F}>${sec} · ${d} · Folha ${i} de ${n}</text>`+
-    `<line x1="${PG.m}" y1="42" x2="${PG.w-PG.m}" y2="42" stroke="${PW.line}"/>`;
+    `<line x1="${PG.m}" y1="42" x2="${PG.w-PG.m}" y2="42" stroke="${PW.line}"/>`+
+    `<rect x="${PG.m}" y="50" width="${PG.w-2*PG.m}" height="24" rx="3" fill="#d62828"/>`+
+    `<text x="${PG.w/2}" y="66" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle" ${F}>TODAS AS MEDIDAS DEVERÃO ESTAR EM MILÍMETROS E A VISTA SEMPRE EXTERNA!</text>`;
 }
 function folhaSvg(f,i,n){
   const F=`font-family="${PW.font}"`,{w,h,m,top}=PG,fotos=[];let g='';
