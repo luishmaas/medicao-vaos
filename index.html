@@ -183,6 +183,15 @@ input.m{color:var(--cy);text-align:right}
     <li>Toque em <b>Adicionar</b>. O ícone "Medição" aparece na tela inicial.</li>
   </ol>
 </div>
+<div class="ov" id="andov" role="dialog" aria-label="Instalar no Android">
+  <div class="ovbar"><strong>Instalar no celular</strong><span class="sp"></span><button id="and-x">Fechar</button></div>
+  <ol style="max-width:560px;margin:16px auto;font-size:18px;line-height:1.6;padding-left:24px">
+    <li>Confira se esta página está aberta no <b>Chrome</b> (se abriu pelo WhatsApp, toque em ⋮ › <b>Abrir no Chrome</b>).</li>
+    <li>Toque no menu <b>⋮</b>, no canto de cima.</li>
+    <li>Toque em <b>Instalar app</b>. Se só aparecer <b>Adicionar à tela inicial</b>, toque nele e escolha <b>Instalar</b> (não "Criar atalho").</li>
+    <li>Confirme. O ícone "Medição" aparece na tela inicial.</li>
+  </ol>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -846,15 +855,16 @@ if(/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator&&!/claude|u
   const bi=$('b-inst');let pedido=null;
   if(site&&!instalado()){
     window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pedido=e;bi.hidden=false});
-    if(ios)bi.hidden=false;
+    bi.hidden=false;   /* sempre visivel no site: se o Chrome nao oferecer a instalacao direta, mostra o passo a passo */
     bi.addEventListener('click',async()=>{
       if(pedido){pedido.prompt();try{const r=await pedido.userChoice;if(r&&r.outcome==='accepted'){bi.hidden=true;toast('App instalado')}}catch(e){}pedido=null;return}
       if(ios){$('iosov').classList.add('open');return}
-      toast('Use o menu ⋮ do Chrome → Instalar app');
+      $('andov').classList.add('open');
     });
     window.addEventListener('appinstalled',()=>{bi.hidden=true});
   }
   $('ios-x').addEventListener('click',()=>$('iosov').classList.remove('open'));
+  $('and-x').addEventListener('click',()=>$('andov').classList.remove('open'));
 }
 render();
 }
