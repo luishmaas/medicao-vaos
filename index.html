@@ -85,9 +85,10 @@ input.m{color:var(--cy);text-align:right}
 .edw{position:relative;max-width:380px;margin:0 auto}
 .edw svg{width:100%;display:block}
 .edtip{text-align:center;color:var(--mut);font-size:13px;margin:0 0 8px}
-.ct{position:absolute;transform:translate(-50%,-50%);min-width:0;min-height:0;padding:0;border:1.5px solid var(--cy);background:transparent;border-radius:7px}
-.ct.vz{border-style:dashed;border-color:#4f8f96}
-.ct.on{background:rgba(24,200,214,.2)}
+.ct{position:absolute;transform:translate(-50%,-50%);min-width:0;min-height:0;padding:0;border:0;background:transparent;border-radius:0;-webkit-tap-highlight-color:transparent}
+.ct:focus-visible{outline:none}
+.edpe{display:flex;align-items:center;gap:10px;max-width:420px;margin:0 auto 10px}
+.edpe label{margin:0}
 .edin{position:absolute;transform:translate(-50%,-50%);width:100px;height:44px;font-size:21px;font-weight:700;text-align:center;color:#0b1a1d;background:var(--cy);border:2px solid #fff;border-radius:8px;z-index:3;padding:0 4px}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;overflow-y:auto;padding:4px 0 10px}
 .mgrid .mo{flex:none;width:auto;min-height:118px}
@@ -153,7 +154,7 @@ input.m{color:var(--cy);text-align:right}
   <button id="b-hsave" class="pri">Salvar</button>
   <button id="b-menu" class="menu-b" aria-haspopup="true" aria-expanded="false" aria-label="Menu"><span></span><span></span><span></span></button>
   <div id="menu" class="menu" hidden role="menu">
-    <button id="b-hist" role="menuitem">Medições salvas <span id="nh" class="qt"></span></button>
+    <button id="b-hist" role="menuitem">Histórico <span id="nh" class="qt"></span></button>
     <button id="b-save" role="menuitem">Baixar PDF</button>
     <button id="b-wpp" role="menuitem" class="wpp">Enviar no WhatsApp</button>
     <button id="b-img" role="menuitem">Ver imagens</button>
@@ -179,6 +180,7 @@ input.m{color:var(--cy);text-align:right}
     <div class="edhd"><b id="ed-mo">Sem modelo</b><button type="button" id="b-tmo">Trocar modelo</button></div>
     <div class="edw" id="edw"></div>
     <p class="edtip">Toque numa cota para digitar. Enter passa para a próxima.</p>
+    <div class="edpe"><label>Peitoril</label><div class="chips" id="pes"><button type="button" data-pe="">Não tem</button><button type="button" data-pe="1">Tem</button></div></div>
     <div class="row oculta">
       <div class="nome" hidden><label for="f-nome">Local / nome</label><input id="f-nome" enterkeyhint="next" placeholder="J1, Sala, Box…"></div>
       <div><label for="f-ls">Largura superior</label><input id="f-ls" class="m" inputmode="decimal" enterkeyhint="next" placeholder="0"></div>
@@ -257,8 +259,8 @@ input.m{color:var(--cy);text-align:right}
     <li>Confirme. O ícone "Medição" aparece na tela inicial.</li>
   </ol>
 </div>
-<div class="ov" id="hov" role="dialog" aria-label="Medições salvas">
-  <div class="ovbar"><strong>Medições salvas</strong><span class="sp"></span><button id="h-x">Fechar</button></div>
+<div class="ov" id="hov" role="dialog" aria-label="Histórico">
+  <div class="ovbar"><strong>Histórico</strong><span class="sp"></span><button id="h-x">Fechar</button></div>
   <p class="ovtip">Só entra aqui o que você salvou com "Salvar medição". Ficam guardadas neste celular. "Abrir" coloca a medição na tela para ver, continuar ou mandar o PDF de novo; depois é só tocar em "Salvar medição" para guardar as mudanças.</p>
   <div class="hlist" id="hlist"></div>
 </div>
@@ -302,7 +304,7 @@ function tick(x,y,P){return `<line x1="${x-3.5}" y1="${y+3.5}" x2="${x+3.5}" y2=
 function cotaPeitoril(v,P,y1,lx,c,t,ed){
   let s='';
   /* peitoril: cota contínua da base do vão até o piso, do lado esquerdo */
-  if(num(v.pe)||ed){
+  if(num(v.pe)||(ed&&v.pt)){
     const py=226,my=(y1+py)/2;
     s+=`<line x1="${lx}" y1="${y1+4}" x2="${lx}" y2="${py}" stroke="${c}" stroke-width="1"/>`+tick(lx,py,P);
     s+=`<text data-k="pe" transform="translate(${lx-4} ${my}) rotate(-90)" font-size="12" font-weight="600" text-anchor="middle" fill="${P.ink}" font-family="${P.font}">${t('pe')}</text>`;
@@ -465,14 +467,17 @@ const PV={mag:'var(--mag)',cy:'var(--cy)',ink:'var(--ink)',mut:'var(--mut)',warn
 const PX={mag:'#e021e0',cy:'#18c8d6',ink:'#f2f4f7',mut:'#8b95a3',warn:'#ffd25a',font:'Arial Narrow,Arial,Helvetica,sans-serif'};
 const draw=v=>`<svg viewBox="0 0 220 230" aria-hidden="true">${body(v,PV)}</svg>`;
 /* ---- cotas direto no desenho ---- */
-const EDK=['ls','li','ae','ad','pe'];
-let edK=null;
+const EDK0=['ls','li','ae','ad','pe'];
+let edK=null,selPe='';
+const edKs=()=>EDK0.filter(k=>k!=='pe'||selPe);
+function marcaPe(){$('pes').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.pe===selPe))}
+$('pes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||cur<0)return;fechaCota(true);selPe=b.dataset.pe;if(!selPe)F.pe.value='';marcaPe();live();desenhaEd();if(selPe)requestAnimationFrame(()=>abreCota('pe'))});
 function nomeCota(k){const c=ehCanto(selMo);return {ls:c?'Larg. inf. lado colante':'Largura superior',li:c?'Larg. inf. lado passante':'Largura inferior',ae:'Altura esquerda',ad:'Altura direita',pe:'Peitoril'}[k]}
 function desenhaEd(){
   const w=$('edw');if(cur<0||!w)return;const v=vaos[cur];
   $('ed-mo').textContent=selMo&&MODN[selMo]?MODN[selMo].nome:'Sem modelo (só o quadrado)';
   const keep=$('edin');
-  w.innerHTML=`<svg viewBox="0 48 220 184">${body({...v,mo:selMo},PV,true,true)}</svg>`;
+  w.innerHTML=`<svg viewBox="0 48 220 184">${body({...v,mo:selMo,pt:selPe},PV,true,true)}</svg>`;
   if(keep)w.appendChild(keep);
   const r=w.getBoundingClientRect();
   w.querySelectorAll('text[data-k]').forEach(t=>{
@@ -492,7 +497,7 @@ function abreCota(k){
   i.style.left=bt.style.left;i.style.top=bt.style.top;w.appendChild(i);i.focus();i.select();
   i.addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();
     if(!i.value.trim()){if(k==='li'&&!ehCanto(selMo)&&F.ls.value.trim())i.value=F.ls.value.trim();if(k==='ad'&&F.ae.value.trim())i.value=F.ae.value.trim()}
-    const nx=EDK[EDK.indexOf(k)+1];if(nx)abreCota(nx);else fechaCota()});
+    const ks=edKs(),nx=ks[ks.indexOf(k)+1];if(nx)abreCota(nx);else fechaCota()});
   i.addEventListener('blur',()=>setTimeout(()=>{if($('edin')===i&&document.activeElement!==i)fechaCota()},150));
 }
 function fechaCota(semDesenho){
@@ -525,7 +530,7 @@ function open(i){
   cur=i;const v=vaos[i];
   fN.value=v.n;for(const k in F)F[k].value=v[k]||'';
   for(const k in D)D[k].value=v[k]||'';selRs=v.rs||'';marcaRs();selPn=v.pn||(PNK.some(k=>v[k])?'1':'');marcaPn();selRb=v.rt||(num(v.rb)?'1':'');marcaRb();marcaChips();
-  selMo=v.mo||'';marcaModelo();
+  selMo=v.mo||'';marcaModelo();selPe=v.pt||(num(v.pe)?'1':'');marcaPe();
   {const st=$('strip'),on=st.querySelector('.mo.on');st.scrollLeft=on?on.offsetLeft-st.offsetLeft-8:0}
   updFotoBtn();
   sheet.classList.add('open');
@@ -538,7 +543,7 @@ function open(i){
 function close(){if($('edin'))fechaCota(true);cur=-1;sheet.classList.remove('open');document.activeElement&&document.activeElement.blur();render();setSheetH()}
 function live(){
   if(cur<0)return;
-  vaos[cur]={id:vaos[cur].id,n:D.lo.value.trim(),ls:F.ls.value.trim(),li:F.li.value.trim(),ae:F.ae.value.trim(),ad:F.ad.value.trim(),pe:F.pe.value.trim(),rt:selRb,rb:selRb?F.rb.value.trim():'',mo:selMo,lo:D.lo.value.trim(),vi:D.vi.value.trim(),cm:D.cm.value.trim(),ob:D.ob.value.trim(),pf:D.pf.value.trim(),rs:selRs,rl:D.rl.value.trim(),ra:D.ra.value.trim(),pn:selPn,...Object.fromEntries(PNK.map(k=>[k,selPn?D[k].value.trim():'']))};
+  vaos[cur]={id:vaos[cur].id,n:D.lo.value.trim(),ls:F.ls.value.trim(),li:F.li.value.trim(),ae:F.ae.value.trim(),ad:F.ad.value.trim(),pe:selPe?F.pe.value.trim():'',pt:selPe,rt:selRb,rb:selRb?F.rb.value.trim():'',mo:selMo,lo:D.lo.value.trim(),vi:D.vi.value.trim(),cm:D.cm.value.trim(),ob:D.ob.value.trim(),pf:D.pf.value.trim(),rs:selRs,rl:D.rl.value.trim(),ra:D.ra.value.trim(),pn:selPn,...Object.fromEntries(PNK.map(k=>[k,selPn?D[k].value.trim():'']))};
   const el=grid.querySelector(`[data-i="${cur}"]`);if(el)el.innerHTML=draw(vaos[cur]);save();
   if(!edK)requestAnimationFrame(desenhaEd);
 }
