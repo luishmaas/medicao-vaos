@@ -169,8 +169,8 @@ input.m{color:var(--cy);text-align:right}
         <div id="w-pn" hidden>
           <p class="pnt">Digite as distâncias da linha de referência (laser ou linha) até o vão, em mm. O app faz a conta da diferença.</p>
           <div class="pnbox prumo"><b>PRUMO</b> (lados, em pé)
-            <div class="pngrid"><i></i><i>Em cima</i><i>Embaixo</i><span>Esquerda</span><input id="f-pec" class="m" inputmode="decimal" placeholder="em cima"><input id="f-peb" class="m" inputmode="decimal" placeholder="embaixo">
-            <span>Direita</span><input id="f-pdc" class="m" inputmode="decimal" placeholder="em cima"><input id="f-pdb" class="m" inputmode="decimal" placeholder="embaixo"></div></div>
+            <div class="pngrid"><i></i><i>Embaixo</i><i>Em cima</i><span>Esquerda</span><input id="f-peb" class="m" inputmode="decimal" placeholder="embaixo"><input id="f-pec" class="m" inputmode="decimal" placeholder="em cima">
+            <span>Direita</span><input id="f-pdb" class="m" inputmode="decimal" placeholder="embaixo"><input id="f-pdc" class="m" inputmode="decimal" placeholder="em cima"></div></div>
           <div class="pnbox nivel"><b>NÍVEL</b> (embaixo, deitado)
             <div class="pngrid"><i></i><i>Esquerda</i><i>Direita</i><span>Embaixo</span><input id="f-nbe" class="m" inputmode="decimal" placeholder="esquerda"><input id="f-nbd" class="m" inputmode="decimal" placeholder="direita"></div></div>
         </div></div>
@@ -256,7 +256,7 @@ const fmt=s=>String(s).trim().replace('.',',');
 let aoMudar=()=>{};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(vaos))}catch(e){}aoMudar()};
 save();
-const isEmpty=v=>!v.n&&!v.ls&&!v.li&&!v.ae&&!v.ad&&!v.pe&&!v.mo&&!v.lo&&!v.vi&&!v.cm&&!v.ob&&!v.pec&&!v.nbe;
+const isEmpty=v=>!v.n&&!v.ls&&!v.li&&!v.ae&&!v.ad&&!v.pe&&!v.mo&&!v.lo&&!v.vi&&!v.cm&&!v.ob&&!v.pec&&!v.peb&&!v.pdc&&!v.pdb&&!v.nbe&&!v.nbd;
 const done=v=>num(v.ls)&&num(v.li)&&num(v.ae)&&num(v.ad);
 
 function tick(x,y,P){return `<line x1="${x-3.5}" y1="${y+3.5}" x2="${x+3.5}" y2="${y-3.5}" stroke="${P.ink}" stroke-width="1.3"/>`}
@@ -466,7 +466,8 @@ let selRs='';
 const PNK=['pec','peb','pdc','pdb','nbe','nbd'];
 let selPn='';
 function marcaPn(){$('pns').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.pn===selPn));$('w-pn').hidden=!selPn}
-$('pns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||cur<0)return;selPn=b.dataset.pn;marcaPn();live();if(selPn&&!D.pec.value)D.pec.focus()});
+$('pns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||cur<0)return;selPn=b.dataset.pn;marcaPn();if(selPn&&PNK.every(k=>!D[k].value)){D.peb.value=D.pdb.value='100';D.nbe.value=D.nbd.value='55'}live();if(selPn){D.peb.focus();D.peb.select()}});
+PNK.forEach(k=>D[k].addEventListener('focus',()=>setTimeout(()=>D[k].select(),0)));
 function marcaRs(){$('rs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.rs===selRs));$('w-rod').hidden=!selRs}
 $('rs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||cur<0)return;selRs=b.dataset.rs;marcaRs();live();if(selRs&&!D.rl.value)D.rl.focus()});
 document.querySelectorAll('.chips[data-for]').forEach(cx=>cx.addEventListener('click',e=>{
@@ -476,7 +477,7 @@ document.querySelectorAll('.chips[data-for]').forEach(cx=>cx.addEventListener('c
 function marcaChips(){document.querySelectorAll('.chips[data-for]').forEach(cx=>{const v=$(cx.dataset.for).value.trim().toLowerCase();cx.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.textContent.toLowerCase()===v))})}
 Object.values(D).forEach(f=>{f.addEventListener('input',()=>{live();marcaChips()})});
 /* Enter nos detalhes: vai para o próximo campo visível; no último, fecha o teclado */
-const ordemD=[D.lo,D.vi,D.cm,D.ob,D.pf,D.rl,D.ra,D.pec,D.peb,D.pdc,D.pdb,D.nbe,D.nbd];
+const ordemD=[D.lo,D.vi,D.cm,D.ob,D.pf,D.rl,D.ra,D.peb,D.pec,D.pdb,D.pdc,D.nbe,D.nbd];
 ordemD.forEach((f,i)=>f.addEventListener('keydown',e=>{
   if(e.key!=='Enter'||f.tagName==='TEXTAREA')return;   /* nas observacoes o Enter pula linha */e.preventDefault();
   const nx=ordemD.slice(i+1).find(x=>x.offsetParent!==null);
