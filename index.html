@@ -53,6 +53,16 @@ input.m{color:var(--cy);text-align:right}
 .mods{max-width:860px;margin:10px auto 0}
 .det{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px 12px;max-width:860px;margin:12px auto 0}
 .det input{font-size:17px;height:44px}
+.det .obs,.det .pn{grid-column:1/-1}
+.pnt{color:var(--mut);font-size:14px;margin:6px 0}
+.pnbox{border:1px solid #313946;border-left:4px solid var(--pc);border-radius:8px;padding:8px 10px;margin-top:8px;font-size:14px;color:var(--mut)}
+.pnbox b{color:var(--pc);font-size:15px;letter-spacing:.03em}
+.pnbox.prumo{--pc:#4caf50}.pnbox.nivel{--pc:#5c9dff}
+.pngrid{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:6px 8px;align-items:center;margin-top:6px}
+.pngrid span{color:var(--ink);font-size:15px}
+.pngrid i{font-style:normal;font-size:13px;color:var(--mut);text-align:right;padding-right:6px}
+.det textarea{width:100%;font:inherit;font-size:17px;padding:10px 12px;border-radius:8px;border:1px solid #3a4452;background:#0f1318;color:var(--ink);resize:vertical;min-height:72px}
+.det textarea:focus{outline:2px solid var(--cy);outline-offset:1px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:5px 0 2px}
 .chips button{flex:0 0 auto;min-height:34px;padding:0 10px;font-size:14px;font-weight:400;border-radius:17px;background:#0f1318;color:var(--mut)}
 .chips button.on{border-color:var(--cy);color:var(--cy)}
@@ -150,10 +160,20 @@ input.m{color:var(--cy);text-align:right}
       <div><label for="f-lo">Local</label><input id="f-lo" enterkeyhint="next" placeholder="302 J1, Banheiro suíte…" autocomplete="off"></div>
       <div><label for="f-vi">Vidro</label><input id="f-vi" enterkeyhint="next" placeholder="Incolor 8mm…" autocomplete="off"></div>
       <div><label for="f-cm">Cor do material</label><input id="f-cm" enterkeyhint="next" placeholder="Preto, branco…" autocomplete="off"></div>
+      <div class="obs"><label for="f-ob">Observações</label><textarea id="f-ob" rows="3" placeholder="Se precisar, escreva aqui (ex.: parede fora de prumo, tomada perto do vão…)"></textarea></div>
       <div id="w-pf" hidden><label for="f-pf">Puxador: entre furos</label><input id="f-pf" class="m" inputmode="decimal" enterkeyhint="next" placeholder="0"></div>
       <div><label>Rodapé</label><div class="chips" id="rs"><button type="button" data-rs="">Não tem</button><button type="button" data-rs="E">Esquerdo</button><button type="button" data-rs="D">Direito</button><button type="button" data-rs="A">Os dois</button></div>
         <div class="rod" id="w-rod" hidden><div><label for="f-rl">Largura do rodapé</label><input id="f-rl" class="m" inputmode="decimal" enterkeyhint="next" placeholder="0"></div><div><label for="f-ra">Altura do rodapé</label><input id="f-ra" class="m" inputmode="decimal" enterkeyhint="done" placeholder="0"></div></div></div>
       <div><label for="f-rb">Rebaixo</label><div class="chips" id="rbs"><button type="button" data-rb="">Não tem</button><button type="button" data-rb="1">Tem</button></div><input id="f-rb" class="m" style="margin-top:6px" inputmode="decimal" enterkeyhint="done" placeholder="0" hidden></div>
+      <div class="pn"><label>Prumo e nível</label><div class="chips" id="pns"><button type="button" data-pn="">Não medi</button><button type="button" data-pn="1">Medir</button></div>
+        <div id="w-pn" hidden>
+          <p class="pnt">Digite as distâncias da linha de referência (laser ou linha) até o vão, em mm. O app faz a conta da diferença.</p>
+          <div class="pnbox prumo"><b>PRUMO</b> (lados, em pé)
+            <div class="pngrid"><i></i><i>Em cima</i><i>Embaixo</i><span>Esquerda</span><input id="f-pec" class="m" inputmode="decimal" placeholder="em cima"><input id="f-peb" class="m" inputmode="decimal" placeholder="embaixo">
+            <span>Direita</span><input id="f-pdc" class="m" inputmode="decimal" placeholder="em cima"><input id="f-pdb" class="m" inputmode="decimal" placeholder="embaixo"></div></div>
+          <div class="pnbox nivel"><b>NÍVEL</b> (embaixo, deitado)
+            <div class="pngrid"><i></i><i>Esquerda</i><i>Direita</i><span>Embaixo</span><input id="f-nbe" class="m" inputmode="decimal" placeholder="esquerda"><input id="f-nbd" class="m" inputmode="decimal" placeholder="direita"></div></div>
+        </div></div>
     </div>
     <div class="acts">
       <button type="button" id="b-foto"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Foto</span></button>
@@ -214,7 +234,7 @@ input.m{color:var(--cy);text-align:right}
 {
 const KEY='vaos-v2';
 const nid=()=>Math.random().toString(36).slice(2,10);
-const blank=()=>({id:nid(),n:'',ls:'',li:'',ae:'',ad:'',pe:'',rb:'',mo:'',lo:'',vi:'',cm:'',pf:'',rs:'',rl:'',ra:''});
+const blank=()=>({id:nid(),n:'',ls:'',li:'',ae:'',ad:'',pe:'',rb:'',mo:'',lo:'',vi:'',cm:'',ob:'',pf:'',rs:'',rl:'',ra:''});
 const CAM='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
 let vaos=[];
 try{vaos=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
@@ -228,7 +248,7 @@ try{cliente=localStorage.getItem('vaos-cliente')||''}catch(e){}
 const $=id=>document.getElementById(id);
 const grid=$('grid'),sheet=$('sheet'),fN=$('f-nome');
 const F={ls:$('f-ls'),li:$('f-li'),ae:$('f-ae'),ad:$('f-ad'),pe:$('f-pe'),rb:$('f-rb')};
-const D={lo:$('f-lo'),vi:$('f-vi'),cm:$('f-cm'),pf:$('f-pf'),rl:$('f-rl'),ra:$('f-ra')};
+const D={lo:$('f-lo'),vi:$('f-vi'),cm:$('f-cm'),ob:$('f-ob'),pf:$('f-pf'),rl:$('f-rl'),ra:$('f-ra'),pec:$('f-pec'),peb:$('f-peb'),pdc:$('f-pdc'),pdb:$('f-pdb'),nbe:$('f-nbe'),nbd:$('f-nbd')};
 const order=[F.ls,F.li,F.ae,F.ad,F.pe];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=s=>{const v=parseFloat(String(s).replace(',','.'));return isFinite(v)&&v>0?v:0};
@@ -236,7 +256,7 @@ const fmt=s=>String(s).trim().replace('.',',');
 let aoMudar=()=>{};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(vaos))}catch(e){}aoMudar()};
 save();
-const isEmpty=v=>!v.n&&!v.ls&&!v.li&&!v.ae&&!v.ad&&!v.pe&&!v.mo&&!v.lo&&!v.vi&&!v.cm;
+const isEmpty=v=>!v.n&&!v.ls&&!v.li&&!v.ae&&!v.ad&&!v.pe&&!v.mo&&!v.lo&&!v.vi&&!v.cm&&!v.ob&&!v.pec&&!v.nbe;
 const done=v=>num(v.ls)&&num(v.li)&&num(v.ae)&&num(v.ad);
 
 function tick(x,y,P){return `<line x1="${x-3.5}" y1="${y+3.5}" x2="${x+3.5}" y2="${y-3.5}" stroke="${P.ink}" stroke-width="1.3"/>`}
@@ -329,7 +349,21 @@ function body(v,P,semNome){
   s+=`<text transform="translate(${lx-4} ${cy}) rotate(-90)" fill="${cA}">${t('ae')}</text><text transform="translate(${rx+13} ${cy}) rotate(-90)" fill="${cA}">${t('ad')}</text>`;
   s+=`</g>`;
   s+=desenhoRodape(v,P,x0,x1,y1,w,h);
+  s+=desenhoPN(v,P,x0,x1,y0,y1);
   s+=cotaPeitoril(v,P,y1,lx,c,t);
+  return s;
+}
+/* prumo (verde) e nível (azul): linha tracejada torta ao lado do vão, exagerada para dar para ver,
+   com a diferença em mm. Prumo: lado mais longe da linha em cima = topo saindo para fora. */
+const COR_PRUMO='#2e9d3a',COR_NIVEL='#2f6fd6';
+function desenhoPN(v,P,x0,x1,y0,y1){
+  const o=prumoNivel(v);let s='';
+  const ex=d=>Math.sign(d)*Math.min(9,3+Math.abs(d)*0.35);
+  const lin=(xa,ya,xb,yb,c)=>`<line x1="${xa.toFixed(1)}" y1="${ya.toFixed(1)}" x2="${xb.toFixed(1)}" y2="${yb.toFixed(1)}" stroke="${c}" stroke-width="1.4" stroke-dasharray="3 2"/>`;
+  const tx=(x,y,t,c,anc)=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="10" font-weight="700" fill="${c}" text-anchor="${anc}" font-family="${P.font}">${t}</text>`;
+  if(o.pe){const d=ex(o.pe);s+=lin(x0,y1,x0-d,y0,COR_PRUMO)+tx(x0+3,y0+11,'P'+fmt(String(Math.abs(o.pe))),COR_PRUMO,'start')}
+  if(o.pd){const d=ex(o.pd);s+=lin(x1,y1,x1+d,y0,COR_PRUMO)+tx(x1-3,y0+11,'P'+fmt(String(Math.abs(o.pd))),COR_PRUMO,'end')}
+  if(o.nb){const d=ex(o.nb);s+=lin(x0,y1,x1,y1+d,COR_NIVEL)+tx(x0+(x1-x0)*0.72,y1-4,'N'+fmt(String(Math.abs(o.nb))),COR_NIVEL,'middle')}
   return s;
 }
 /* rodapé: recorte no canto de baixo (esq., dir. ou os dois), em escala, com a medida ao lado */
@@ -404,7 +438,7 @@ function setSheetH(){document.body.style.setProperty('--sheet',sheet.classList.c
 function open(i){
   cur=i;const v=vaos[i];
   fN.value=v.n;for(const k in F)F[k].value=v[k]||'';
-  for(const k in D)D[k].value=v[k]||'';selRs=v.rs||'';marcaRs();selRb=v.rt||(num(v.rb)?'1':'');marcaRb();marcaChips();
+  for(const k in D)D[k].value=v[k]||'';selRs=v.rs||'';marcaRs();selPn=v.pn||(PNK.some(k=>v[k])?'1':'');marcaPn();selRb=v.rt||(num(v.rb)?'1':'');marcaRb();marcaChips();
   selMo=v.mo||'';marcaModelo();
   {const st=$('strip'),on=st.querySelector('.mo.on');st.scrollLeft=on?on.offsetLeft-st.offsetLeft-8:0}
   updFotoBtn();
@@ -416,7 +450,7 @@ function open(i){
 function close(){cur=-1;sheet.classList.remove('open');document.activeElement&&document.activeElement.blur();render();setSheetH()}
 function live(){
   if(cur<0)return;
-  vaos[cur]={id:vaos[cur].id,n:D.lo.value.trim(),ls:F.ls.value.trim(),li:F.li.value.trim(),ae:F.ae.value.trim(),ad:F.ad.value.trim(),pe:F.pe.value.trim(),rt:selRb,rb:selRb?F.rb.value.trim():'',mo:selMo,lo:D.lo.value.trim(),vi:D.vi.value.trim(),cm:D.cm.value.trim(),pf:D.pf.value.trim(),rs:selRs,rl:D.rl.value.trim(),ra:D.ra.value.trim()};
+  vaos[cur]={id:vaos[cur].id,n:D.lo.value.trim(),ls:F.ls.value.trim(),li:F.li.value.trim(),ae:F.ae.value.trim(),ad:F.ad.value.trim(),pe:F.pe.value.trim(),rt:selRb,rb:selRb?F.rb.value.trim():'',mo:selMo,lo:D.lo.value.trim(),vi:D.vi.value.trim(),cm:D.cm.value.trim(),ob:D.ob.value.trim(),pf:D.pf.value.trim(),rs:selRs,rl:D.rl.value.trim(),ra:D.ra.value.trim(),pn:selPn,...Object.fromEntries(PNK.map(k=>[k,selPn?D[k].value.trim():'']))};
   const el=grid.querySelector(`[data-i="${cur}"]`);if(el)el.innerHTML=draw(vaos[cur]);save();
 }
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1600)}
@@ -429,6 +463,10 @@ grid.addEventListener('click',e=>{
 order.forEach(f=>f.addEventListener('input',live));
 montaFaixa();
 let selRs='';
+const PNK=['pec','peb','pdc','pdb','nbe','nbd'];
+let selPn='';
+function marcaPn(){$('pns').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.pn===selPn));$('w-pn').hidden=!selPn}
+$('pns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||cur<0)return;selPn=b.dataset.pn;marcaPn();live();if(selPn&&!D.pec.value)D.pec.focus()});
 function marcaRs(){$('rs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.rs===selRs));$('w-rod').hidden=!selRs}
 $('rs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||cur<0)return;selRs=b.dataset.rs;marcaRs();live();if(selRs&&!D.rl.value)D.rl.focus()});
 document.querySelectorAll('.chips[data-for]').forEach(cx=>cx.addEventListener('click',e=>{
@@ -438,9 +476,9 @@ document.querySelectorAll('.chips[data-for]').forEach(cx=>cx.addEventListener('c
 function marcaChips(){document.querySelectorAll('.chips[data-for]').forEach(cx=>{const v=$(cx.dataset.for).value.trim().toLowerCase();cx.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.textContent.toLowerCase()===v))})}
 Object.values(D).forEach(f=>{f.addEventListener('input',()=>{live();marcaChips()})});
 /* Enter nos detalhes: vai para o próximo campo visível; no último, fecha o teclado */
-const ordemD=[D.lo,D.vi,D.cm,D.pf,D.rl,D.ra];
+const ordemD=[D.lo,D.vi,D.cm,D.ob,D.pf,D.rl,D.ra,D.pec,D.peb,D.pdc,D.pdb,D.nbe,D.nbd];
 ordemD.forEach((f,i)=>f.addEventListener('keydown',e=>{
-  if(e.key!=='Enter')return;e.preventDefault();
+  if(e.key!=='Enter'||f.tagName==='TEXTAREA')return;   /* nas observacoes o Enter pula linha */e.preventDefault();
   const nx=ordemD.slice(i+1).find(x=>x.offsetParent!==null);
   if(nx){nx.focus();nx.select()}else f.blur();
 }));
@@ -519,9 +557,22 @@ function linhasQuadro(v){
   if(num(v.rb))r.push(['Rebaixo',fmt(v.rb)]);
   if(v.vi)r.push(['Vidro',v.vi]);
   if(v.cm)r.push(['Cor',v.cm]);
+  if(v.ob)r.push(['Obs',v.ob.replace(/\s*\n\s*/g,' / ')]);
   if(ehLinear(v.mo)&&num(v.pf))r.push(['Puxador',fmt(v.pf)+' entre furos']);
+  /* prumo e nível aparecem só no desenho (linhas P e N), não na lista */
   if(v.rs)r.push(['Rodapé',(num(v.rl)?fmt(v.rl):'?')+' × '+(num(v.ra)?fmt(v.ra):'?'),LADO[v.rs]]);
   return r;
+}
+/* prumo/nível: diferença entre as duas leituras de cada lado (em cima - embaixo; direita - esquerda) */
+const nv=s=>{const x=parseFloat(String(s==null?'':s).replace(',','.'));return isFinite(x)?x:null};
+function difPN(a,b){const x=nv(a),y=nv(b);return x===null||y===null?null:Math.round((x-y)*10)/10}
+function prumoNivel(v){
+  const o={pe:difPN(v.pec,v.peb),pd:difPN(v.pdc,v.pdb),nc:difPN(v.ncd,v.nce),nb:difPN(v.nbd,v.nbe)};
+  const t=(nome,d,a,b)=>d===null?null:nome+' '+(d===0?'OK':fmt(String(Math.abs(d))))+' ('+fmt(String(a))+'/'+fmt(String(b))+')';
+  const pr=[t('ESQ.',o.pe,v.pec,v.peb),t('DIR.',o.pd,v.pdc,v.pdb)].filter(Boolean);
+  const ni=[t('EM CIMA',o.nc,v.nce,v.ncd),t('EMBAIXO',o.nb,v.nbe,v.nbd)].filter(Boolean);
+  o.prumo=pr.length?pr.join(' · '):'';o.nivel=ni.length?ni.join(' · '):'';
+  return o;
 }
 function detalhesTxt(v){return linhasQuadro(v).filter(l=>l[0]!=='Modelo'&&l[0]!=='Local').map(([a,b,c])=>' — '+a.toLowerCase()+' '+b+(c?' ('+c+')':'')).join('')}
 /* texto embaixo do desenho (PDF): só texto, em maiúsculas (sem o nome do vão) */
@@ -699,13 +750,22 @@ function setFoto(id,blob,persist){
   aoMudar();
   if(persist)idbDo('readwrite',st=>st.put(blob,id)).catch(()=>toast('A foto não ficou guardada neste aparelho'));
 }
+/* a foto original (do jeito que a camera tirou) fica guardada a parte, com a chave "id|orig";
+   a reduzida continua sendo a usada na tela e no PDF */
+function guardaOriginal(id,file){
+  const b=new Blob([file],{type:file.type||'image/jpeg'});
+  idbDo('readwrite',st=>st.put(b,id+'|orig')).catch(()=>{});
+}
+function pegaOriginal(id){
+  return new Promise(res=>{if(!db)return res(blobs.get(id)||null);try{const rq=db.transaction('f').objectStore('f').get(id+'|orig');rq.onsuccess=()=>res(rq.result||blobs.get(id)||null);rq.onerror=()=>res(blobs.get(id)||null)}catch(e){res(blobs.get(id)||null)}});
+}
 function soltaFoto(id){   /* tira da tela sem apagar do aparelho */
   if(urls.has(id))URL.revokeObjectURL(urls.get(id));
   urls.delete(id);blobs.delete(id);aoMudar();
 }
 function delFoto(id){
   soltaFoto(id);
-  if(!fotoNoHistorico(id))idbDo('readwrite',st=>st.delete(id)).catch(()=>{});
+  if(!fotoNoHistorico(id))idbDo('readwrite',st=>{st.delete(id);st.delete(id+'|orig')}).catch(()=>{});
 }
 async function shrink(file){
   const u=URL.createObjectURL(file);
@@ -721,7 +781,7 @@ function pedirFoto(id,gal){fotoAlvo=id;$(gal?'in-gal':'in-cam').click()}
 async function recebeFoto(e){
   const f=e.target.files&&e.target.files[0];e.target.value='';
   if(!f||!fotoAlvo)return;
-  try{setFoto(fotoAlvo,await shrink(f),true);toast('Foto salva')}catch(err){toast('Não deu para usar essa foto')}
+  try{setFoto(fotoAlvo,await shrink(f),true);guardaOriginal(fotoAlvo,f);toast('Foto salva')}catch(err){toast('Não deu para usar essa foto')}
   updFotoBtn();render();renderFotos();
   if(fvId===fotoAlvo&&urls.has(fvId))$('fvimg').src=urls.get(fvId);
 }
@@ -879,7 +939,7 @@ contaHist();
 function limpaOrfas(){   /* apaga do aparelho as fotos que ninguém mais usa */
   if(!db)return;
   const usados=new Set(vaos.map(v=>v.id));hist.forEach(h=>h.vaos.forEach(v=>usados.add(v.id)));
-  try{const rq=db.transaction('f','readwrite').objectStore('f').openCursor();rq.onsuccess=()=>{const cu=rq.result;if(!cu)return;if(!usados.has(cu.key))cu.delete();cu.continue()}}catch(e){}
+  try{const rq=db.transaction('f','readwrite').objectStore('f').openCursor();rq.onsuccess=()=>{const cu=rq.result;if(!cu)return;if(!usados.has(String(cu.key).split('|')[0]))cu.delete();cu.continue()}}catch(e){}
 }
 const dataBR=t=>{const d=new Date(t);return d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
 $('b-hsave').addEventListener('click',()=>{
