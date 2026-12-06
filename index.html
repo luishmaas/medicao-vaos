@@ -94,6 +94,15 @@ input.m{color:var(--cy);text-align:right}
 .fc .nm{display:block;padding:8px 10px;color:var(--mag);font-weight:700;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .empty{color:var(--mut);max-width:1240px;margin:0 auto;padding:24px max(3vw,8px)}
 .ovsec{margin-bottom:18px}
+.hlist{max-width:760px;width:100%;margin:10px auto 0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-bottom:20px}
+.hitem{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 14px;border:1px solid #313946;border-radius:10px;background:#11161c}
+.hitem.atual{border-color:var(--cy)}
+.hitem .hi{flex:1 1 220px;min-width:0}
+.hitem b{display:block;font-size:17px;color:var(--ink);overflow-wrap:anywhere}
+.hitem small{color:var(--mut);font-size:14px}
+.hvazio{color:var(--mut);text-align:center;margin-top:30px}
+#nh:empty{display:none}
+#nh{color:var(--cy);font-weight:700}
 .ovh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
 .hint{max-width:1240px;margin:4px auto 0;padding:0 max(3vw,8px);color:var(--mut);font-size:14px}
 @media(max-width:600px){main,.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:1fr 1fr}.row .nome{grid-column:1/-1}h1 span{display:none}}
@@ -107,7 +116,9 @@ input.m{color:var(--cy);text-align:right}
     <input id="f-cli" placeholder="Nome do cliente" aria-label="Nome do cliente" autocomplete="off" enterkeyhint="done">
   </div>
   <button id="b-inst" class="pri" hidden>Instalar app</button>
-  <button id="b-save" class="pri">Salvar no celular</button>
+  <button id="b-hsave" class="pri">Salvar medição</button>
+  <button id="b-hist">Medições <span id="nh"></span></button>
+  <button id="b-save">Baixar PDF</button>
   <button id="b-wpp" class="wpp">Enviar no WhatsApp</button>
   <button id="b-img">Ver imagens</button>
   <button id="b-copy">Copiar lista</button>
@@ -191,6 +202,11 @@ input.m{color:var(--cy);text-align:right}
     <li>Toque em <b>Instalar app</b>. Se só aparecer <b>Adicionar à tela inicial</b>, toque nele e escolha <b>Instalar</b> (não "Criar atalho").</li>
     <li>Confirme. O ícone "Medição" aparece na tela inicial.</li>
   </ol>
+</div>
+<div class="ov" id="hov" role="dialog" aria-label="Medições salvas">
+  <div class="ovbar"><strong>Medições salvas</strong><span class="sp"></span><button id="h-x">Fechar</button></div>
+  <p class="ovtip">Só entra aqui o que você salvou com "Salvar medição". Ficam guardadas neste celular. "Abrir" coloca a medição na tela para ver, continuar ou mandar o PDF de novo; depois é só tocar em "Salvar medição" para guardar as mudanças.</p>
+  <div class="hlist" id="hlist"></div>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -472,8 +488,8 @@ $('b-close').addEventListener('click',close);
 $('b-del').addEventListener('click',()=>{if(cur<0)return;delFoto(vaos[cur].id);vaos.splice(cur,1);if(!vaos.length)vaos.push(blank());save();close();toast('Vão excluído')});
 $('b-clear').addEventListener('click',e=>{
   const b=e.currentTarget;
-  if(b.dataset.arm){[...urls.keys()].forEach(delFoto);vaos=fresh();save();renderFotos();cliente='';fC.value='';try{localStorage.removeItem('vaos-cliente')}catch(e){}close();b.textContent='Limpar';delete b.dataset.arm;toast('Tudo limpo');return}
-  b.dataset.arm=1;b.textContent='Toque de novo';setTimeout(()=>{b.textContent='Limpar';delete b.dataset.arm},3000);
+  if(b.dataset.arm){[...urls.keys()].forEach(soltaFoto);vaos=fresh();save();renderFotos();cliente='';fC.value='';try{localStorage.removeItem('vaos-cliente')}catch(e){}setAtual(null);limpaOrfas();close();b.textContent='Limpar';delete b.dataset.arm;toast('Tudo limpo');return}
+  b.dataset.arm=1;b.textContent=sujo()?'Não salva! Toque de novo':'Toque de novo';setTimeout(()=>{b.textContent='Limpar';delete b.dataset.arm},3000);
 });
 function textoLista(){
   const q=s=>fmt(s)||'?';
@@ -683,10 +699,13 @@ function setFoto(id,blob,persist){
   aoMudar();
   if(persist)idbDo('readwrite',st=>st.put(blob,id)).catch(()=>toast('A foto não ficou guardada neste aparelho'));
 }
-function delFoto(id){
+function soltaFoto(id){   /* tira da tela sem apagar do aparelho */
   if(urls.has(id))URL.revokeObjectURL(urls.get(id));
   urls.delete(id);blobs.delete(id);aoMudar();
-  idbDo('readwrite',st=>st.delete(id)).catch(()=>{});
+}
+function delFoto(id){
+  soltaFoto(id);
+  if(!fotoNoHistorico(id))idbDo('readwrite',st=>st.delete(id)).catch(()=>{});
 }
 async function shrink(file){
   const u=URL.createObjectURL(file);
@@ -840,6 +859,75 @@ $('b-img').addEventListener('click',async()=>{
 });
 $('ovlist').addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(b&&ovPgs[+b.dataset.cp])copyImg(ovPgs[+b.dataset.cp].blob)});
 $('b-ovimgs').addEventListener('click',()=>{if(!ovPgs.length)return;const b=nomeBase();compartilhar(ovPgs.map((pg,i)=>[pg.blob,`${b} - folha ${i+1}.jpg`]))});
+
+/* ---------------- Medições salvas (só quando toca em "Salvar medição") ---------------- */
+const HKEY='vaos-hist';
+let hist=[];try{hist=JSON.parse(localStorage.getItem(HKEY))||[]}catch(e){}
+let atual=null;try{atual=localStorage.getItem('vaos-hist-atual')||null}catch(e){}
+if(atual&&!hist.some(h=>h.id===atual))atual=null;
+function setAtual(id){atual=id;try{id?localStorage.setItem('vaos-hist-atual',id):localStorage.removeItem('vaos-hist-atual')}catch(e){}}
+function fotoNoHistorico(id){return hist.some(h=>h.vaos.some(v=>v.id===id))}
+const retrato=()=>JSON.stringify({c:cliente.trim(),v:vaos.filter(v=>!isEmpty(v))});
+function sujo(){
+  if(!temAlgo()&&!cliente.trim())return false;
+  const h=atual&&hist.find(x=>x.id===atual);
+  return !h||h.snap!==retrato();
+}
+function gravaHist(){try{localStorage.setItem(HKEY,JSON.stringify(hist));return true}catch(e){toast('Sem espaço no celular para salvar');return false}}
+function contaHist(){$('nh').textContent=hist.length?String(hist.length):''}
+contaHist();
+function limpaOrfas(){   /* apaga do aparelho as fotos que ninguém mais usa */
+  if(!db)return;
+  const usados=new Set(vaos.map(v=>v.id));hist.forEach(h=>h.vaos.forEach(v=>usados.add(v.id)));
+  try{const rq=db.transaction('f','readwrite').objectStore('f').openCursor();rq.onsuccess=()=>{const cu=rq.result;if(!cu)return;if(!usados.has(cu.key))cu.delete();cu.continue()}}catch(e){}
+}
+const dataBR=t=>{const d=new Date(t);return d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+$('b-hsave').addEventListener('click',()=>{
+  if(cur>=0){live();close()}
+  if(!temAlgo()&&!cliente.trim()){toast('Meça algum vão primeiro');return}
+  const agora=Date.now(),dados=JSON.parse(JSON.stringify(vaos)),snap=retrato();
+  let h=atual&&hist.find(x=>x.id===atual);
+  if(h){Object.assign(h,{cliente:cliente.trim(),vaos:dados,salvo:agora,snap})}
+  else{h={id:nid(),cliente:cliente.trim(),vaos:dados,criado:agora,salvo:agora,snap};hist.unshift(h);setAtual(h.id)}
+  if(!gravaHist())return;
+  contaHist();limpaOrfas();
+  const n=vaos.filter(v=>!isEmpty(v)).length;
+  toast('Salva: '+(h.cliente||'sem nome')+' ('+n+(n===1?' vão)':' vãos)'));
+});
+function listaHist(){
+  const L=$('hlist');
+  if(!hist.length){L.innerHTML='<p class="hvazio">Nenhuma medição salva ainda. Use "Salvar medição" na tela principal.</p>';return}
+  L.innerHTML=[...hist].sort((a,b)=>b.salvo-a.salvo).map(h=>{
+    const n=h.vaos.filter(v=>!isEmpty(v)).length;
+    return `<div class="hitem${h.id===atual?' atual':''}"><div class="hi"><b>${esc(h.cliente||'Sem nome')}</b><small>${n} ${n===1?'vão':'vãos'} · salva em ${dataBR(h.salvo)}${h.id===atual?' · aberta agora':''}</small></div>`+
+      `<button class="pri" data-abre="${h.id}">Abrir</button><button class="warn" data-apaga="${h.id}">Excluir</button></div>`;
+  }).join('');
+}
+$('b-hist').addEventListener('click',()=>{if(cur>=0){live();close()}listaHist();$('hov').classList.add('open')});
+$('h-x').addEventListener('click',()=>$('hov').classList.remove('open'));
+function arma(b,txt,volta){if(b.dataset.arm)return true;b.dataset.arm=1;b.textContent=txt;setTimeout(()=>{if(b.isConnected){b.textContent=volta;delete b.dataset.arm}},3000);return false}
+function carregaFotos(ids){
+  if(!db)return Promise.resolve();
+  return Promise.all(ids.map(id=>new Promise(res=>{try{const rq=db.transaction('f').objectStore('f').get(id);rq.onsuccess=()=>{if(rq.result)setFoto(id,rq.result,false);res()};rq.onerror=()=>res()}catch(e){res()}})));
+}
+$('hlist').addEventListener('click',async e=>{
+  const ab=e.target.closest('[data-abre]'),ap=e.target.closest('[data-apaga]');
+  if(ab){
+    const h=hist.find(x=>x.id===ab.dataset.abre);if(!h)return;
+    if(h.id!==atual&&sujo()&&!arma(ab,'Atual não salva! Abrir mesmo assim','Abrir'))return;
+    [...urls.keys()].forEach(soltaFoto);
+    vaos=JSON.parse(JSON.stringify(h.vaos));while(vaos.length<4)vaos.push(blank());
+    cliente=h.cliente||'';fC.value=cliente;try{localStorage.setItem('vaos-cliente',cliente)}catch(e2){}
+    setAtual(h.id);save();limpaOrfas();
+    await carregaFotos(vaos.map(v=>v.id));
+    render();renderFotos();$('hov').classList.remove('open');toast('Aberta: '+(h.cliente||'sem nome'));
+  }else if(ap){
+    if(!arma(ap,'Toque de novo','Excluir'))return;
+    hist=hist.filter(x=>x.id!==ap.dataset.apaga);
+    if(atual===ap.dataset.apaga)setAtual(null);
+    gravaHist();contaHist();limpaOrfas();listaHist();toast('Medição excluída');
+  }
+});
 
 idbOpen().then(d=>{db=d;return new Promise(res=>{const out=[];const rq=d.transaction('f').objectStore('f').openCursor();rq.onsuccess=()=>{const cu=rq.result;if(cu){out.push([cu.key,cu.value]);cu.continue()}else res(out)};rq.onerror=()=>res(out)})})
   .then(list=>{const ids=new Set(vaos.map(v=>v.id));list.forEach(([k,b])=>{if(ids.has(k))setFoto(k,b,false)});render();if(!fotosEl.hidden)renderFotos();preparar()})
