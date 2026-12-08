@@ -182,6 +182,24 @@ input.m{color:var(--cy);text-align:right}
 #dlbox .slot.a text{fill:var(--cy)}.slot.b text{fill:var(--ye)}
 #dlbox .ed{position:absolute;width:100px;height:44px;font:inherit;font-size:21px;font-weight:700;text-align:center;color:#0b1a1d;border:2px solid #fff;border-radius:8px;outline:none;transform:translate(-50%,-50%);z-index:3}
 #dlbox,#dl-mod{--ye:#ffd166}
+#dlbox .bar{position:relative;display:flex;gap:2px;align-items:center;flex-wrap:nowrap}
+#dlbox .ib{display:flex;align-items:center;gap:5px;min-height:38px;padding:0 8px;font-size:13.5px;white-space:nowrap;background:transparent;border-color:transparent;color:var(--ink)}
+#dlbox .ib:active{background:#2a313b}
+#dlbox .ib:disabled{opacity:.35}
+#dlbox .dlmenu{position:absolute;right:0;top:100%;z-index:6;min-width:220px;display:flex;flex-direction:column;padding:6px;background:#1f252e;border:1px solid #3a4351;border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.5)}
+#dlbox .dlmenu[hidden]{display:none}
+#dlbox .dlmenu button{border:0;background:transparent;text-align:left;justify-content:flex-start;font-weight:600;min-height:42px}
+#dlbox .dlmenu button.ck::before{content:'';display:inline-block;width:16px;height:16px;margin-right:10px;vertical-align:-3px;border:1.5px solid #5a6472;border-radius:4px}
+#dlbox .dlmenu button.ck.on::before{background:var(--cy);border-color:var(--cy);box-shadow:inset 0 0 0 3px #1f252e}
+#dlbox .dlmenu button.on{color:var(--ink)}
+#dlbox .dlmenu hr{border:0;border-top:1px solid #333b46;margin:4px 6px;width:auto}
+#dlbox .dlmenu .warn{color:#ff8a8a}
+#dlbox .ctx{left:50%;right:auto;transform:translateX(-50%);flex-wrap:nowrap;gap:2px;padding:4px}
+#dlbox .ctx button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:50px;min-height:50px;padding:4px 2px;border:0;background:transparent;font-size:11px;font-weight:600}
+#dlbox .ctx button:active{background:#2a313b}
+#dlbox .ctx button.on{color:var(--cy)}
+#dlbox .ctx .warn{color:#ff8a8a}
+#dlbox .dica{font-size:12.5px;min-height:0}
 #dlbox button{font-size:14px;min-height:38px;padding:0 10px}
 #dlbox button.on,#dl-mod button.on{border-color:var(--cy);color:var(--cy)}
 #dlbox .bar{padding:0 0 6px}
@@ -226,27 +244,30 @@ input.m{color:var(--cy);text-align:right}
     <div class="edw" id="edw"></div>
     <div id="dlbox" hidden>
   <div class="bar">
-    <button type="button" id="dl-b-ang" class="on" title="Trava os ângulos">Ângulo 45°</button>
-    <button type="button" id="dl-b-undo">Desfazer</button>
-    <button type="button" id="dl-b-fit">Ajustar à tela</button>
-    <button type="button" id="dl-b-med" class="on">Medidas</button>
-    <button type="button" id="dl-b-lc" class="on">Linhas de cota</button>
-    <button type="button" id="dl-b-etq">+ Texto</button>
+    <button type="button" id="dl-b-undo" class="ib"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg><span>Desfazer</span></button>
+    <button type="button" id="dl-b-etq" class="ib"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6V4h12v2M10 4v14M7 18h6"/><path d="M18 13v6M15 16h6"/></svg><span>Texto</span></button>
+    <button type="button" id="dl-b-fit" class="ib"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Ajustar</span></button>
     <span class="sp"></span>
-    <button type="button" id="dl-b-clr">Limpar</button>
+    <button type="button" id="dl-b-mais" class="ib" aria-haspopup="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/></svg><span>Opções</span></button>
+    <div class="dlmenu" id="dl-menu" hidden>
+      <button type="button" id="dl-b-ang" class="ck on">Travar ângulos (45°)</button>
+      <button type="button" id="dl-b-med" class="ck on">Mostrar medidas</button>
+      <button type="button" id="dl-b-lc" class="ck on">Linhas de cota</button>
+      <hr>
+      <button type="button" id="dl-b-clr" class="warn">Limpar desenho</button>
+    </div>
   </div>
   <div class="dica" id="dl-dica"></div>
   <div id="dl-wrap"><svg id="dl-cv"></svg>
     <div class="ctx" id="dl-ctx" hidden>
-      <button type="button" id="dl-b-rot">Girar 90°</button>
-      <button type="button" id="dl-b-esp">Espelhar</button>
-      <button type="button" id="dl-b-tr">Tracejada</button>
-      <button type="button" id="dl-b-dup">Duplicar</button>
-      <button type="button" id="dl-b-inv">Trocar lados</button>
-      <button type="button" id="dl-b-del" class="warn">Apagar</button>
+      <button type="button" id="dl-b-rot"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg><span>Girar</span></button>
+      <button type="button" id="dl-b-esp"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18" stroke-dasharray="2 2.5"/><path d="M9 7 4 17h5zM15 7l5 10h-5z"/></svg><span>Espelhar</span></button>
+      <button type="button" id="dl-b-tr"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h3M10 12h4M18 12h3"/></svg><span>Tracejar</span></button>
+      <button type="button" id="dl-b-dup"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/></svg><span>Duplicar</span></button>
+      <button type="button" id="dl-b-inv"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M7 4 4 7M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3"/></svg><span>Inverter</span></button>
+      <button type="button" id="dl-b-del" class="warn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Apagar</span></button>
     </div>
   </div>
-      <div class="leg"><span><i style="background:#18c8d6"></i>Fora</span><span><i style="background:#ffd166"></i>Dentro</span></div>
     </div>
     <p class="edtip">Toque numa cota para digitar. Enter passa para a próxima.</p>
     <div class="edpe"><label>Peitoril</label><div class="chips" id="pes"><button type="button" data-pe="">Não tem</button><button type="button" data-pe="1">Tem</button></div></div>
@@ -1410,8 +1431,8 @@ let desenha=function(){
   // slots por cima de tudo
   cv.innerHTML=s;
   cv.querySelectorAll('.slot').forEach(n=>cv.appendChild(n));
-  $('dl-ctx').hidden=!SS.length||!!$('dl-ed');{const on=SS.length>0&&SS.every(k=>L[k].tr);$('dl-b-tr').classList.toggle('on',on);$('dl-b-tr').textContent=on?'Tracejada ✓':'Tracejada'}$('dl-b-undo').disabled=!hist.length;
-  $('dl-dica').textContent=SS.length>1?`${SS.length} linhas selecionadas. Toque em outra linha para juntar ou tirar; toque fora para soltar.`:pend&&!SS.length?'Toque em outro lugar para puxar uma linha reta até lá. Toque no ponto amarelo para parar.':sel<0?'Desenhe à mão ou toque ponto a ponto. Dois dedos: zoom e arrastar. Toque numa linha para pôr as medidas.':'Toque no + azul (um lado) ou no + amarelo (outro lado). Para corrigir, toque no número.';
+  $('dl-ctx').hidden=!SS.length||!!$('dl-ed');{const on=SS.length>0&&SS.every(k=>L[k].tr);$('dl-b-tr').classList.toggle('on',on)}$('dl-b-undo').disabled=!hist.length;
+  $('dl-dica').textContent=SS.length>1?`${SS.length} linhas selecionadas · toque fora para soltar`:pend&&!SS.length?'Toque para puxar a próxima linha · no ponto amarelo para parar':sel<0?'Desenhe com o dedo ou toque ponto a ponto · dois dedos: zoom':'Toque no + para pôr a medida (azul fora, amarelo dentro)';
 }
 
 function abreSlot(i,lado){
@@ -1428,7 +1449,7 @@ function abreSlot(i,lado){
 }
 function fechaEd(){const i=$('dl-ed');if(!i)return;if(edSlot&&L[edSlot.i]){const v=i.value.trim().replace(',','.');if(v!==L[edSlot.i][edSlot.lado]){salvaHist();L[edSlot.i][edSlot.lado]=v}}i.remove();edSlot=null}
 
-$('dl-b-ang').onclick=()=>{trava=!trava;$('dl-b-ang').classList.toggle('on',trava);$('dl-b-ang').textContent=trava?'Ângulo 45°':'Ângulo livre'};
+$('dl-b-ang').onclick=()=>{trava=!trava;$('dl-b-ang').classList.toggle('on',trava)};
 $('dl-b-undo').onclick=()=>{fechaEd();pend=null;if(!hist.length)return;{const h=JSON.parse(hist.pop());L=h.L;T=h.T||[]}SS=[];sel=-1;selT=-1;desenha()};
 function grupo(){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;SS.forEach(k=>{const l=L[k];x0=Math.min(x0,l.x1,l.x2);x1=Math.max(x1,l.x1,l.x2);y0=Math.min(y0,l.y1,l.y2);y1=Math.max(y1,l.y1,l.y2)});return [(x0+x1)/2,(y0+y1)/2]}
 $('dl-b-tr').onclick=()=>{fechaEd();if(!SS.length)return;salvaHist();const v=!SS.every(k=>L[k].tr);SS.forEach(k=>L[k].tr=v);desenha()};
@@ -1440,14 +1461,17 @@ $('dl-b-dup').onclick=()=>{fechaEd();if(!SS.length)return;salvaHist();const o=30
   SS.forEach(k=>{const l=L[k];L.push({...l,x1:l.x1+o,y1:l.y1+o,x2:l.x2+o,y2:l.y2+o});nv.push(L.length-1)});SS=nv;sel=SS.length===1?SS[0]:-1;pend=null;desenha()};
 $('dl-b-inv').onclick=()=>{fechaEd();if(!SS.length)return;salvaHist();SS.forEach(k=>{const l=L[k];[l.a,l.b]=[l.b,l.a]});desenha()};
 $('dl-b-del').onclick=()=>{fechaEd();pend=null;if(!SS.length)return;salvaHist();[...SS].sort((a,b)=>b-a).forEach(k=>L.splice(k,1));SS=[];sel=-1;desenha()};
-$('dl-b-clr').onclick=()=>{fechaEd();pend=null;if(!L.length&&!T.length)return;salvaHist();L=[];T=[];SS=[];sel=-1;selT=-1;desenha()};
-$('dl-b-lc').onclick=()=>{verLc=!verLc;$('dl-b-lc').classList.toggle('on',verLc);$('dl-b-lc').textContent=verLc?'Linhas de cota':'Linhas ocultas';desenha()};
-$('dl-b-med').onclick=()=>{verMed=!verMed;$('dl-b-med').classList.toggle('on',verMed);$('dl-b-med').textContent=verMed?'Medidas':'Medidas ocultas';desenha()};
+$('dl-b-clr').onclick=()=>{const b=$('dl-b-clr');if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Toque de novo para limpar';setTimeout(()=>{b.textContent='Limpar desenho';delete b.dataset.arm},3000);return}b.textContent='Limpar desenho';delete b.dataset.arm;$('dl-menu').hidden=true;fechaEd();pend=null;if(!L.length&&!T.length)return;salvaHist();L=[];T=[];SS=[];sel=-1;selT=-1;desenha()};
+$('dl-b-lc').onclick=()=>{verLc=!verLc;$('dl-b-lc').classList.toggle('on',verLc);desenha()};
+$('dl-b-med').onclick=()=>{verMed=!verMed;$('dl-b-med').classList.toggle('on',verMed);desenha()};
 function ajusta(){if(!L.length&&!T.length){V={s:1,tx:0,ty:0};desenha();return}
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;T.forEach(t=>{x0=Math.min(x0,t.x);x1=Math.max(x1,t.x);y0=Math.min(y0,t.y);y1=Math.max(y1,t.y)});L.forEach(l=>{x0=Math.min(x0,l.x1,l.x2);x1=Math.max(x1,l.x1,l.x2);y0=Math.min(y0,l.y1,l.y2);y1=Math.max(y1,l.y1,l.y2)});
   const W=wrap.clientWidth,H=wrap.clientHeight,M=70,bw=Math.max(x1-x0,1),bh=Math.max(y1-y0,1);
   const ns=Math.min(8,Math.max(.25,Math.min((W-2*M)/bw,(H-2*M)/bh)));V={s:ns,tx:W/2-(x0+x1)/2*ns,ty:H/2-(y0+y1)/2*ns};desenha()}
 $('dl-b-fit').onclick=()=>{fechaEd();ajusta()};
+{const mb=$('dl-b-mais'),mn=$('dl-menu');mb.onclick=e=>{e.stopPropagation();mn.hidden=!mn.hidden};
+  mn.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.id!=='dl-b-clr')setTimeout(()=>{},0)});
+  document.addEventListener('click',e=>{if(!mn.hidden&&!mn.contains(e.target)&&!mb.contains(e.target))mn.hidden=true})}
 let etqEd=-1,etqR=0;
 function abreEtq(i){fechaEd();etqEd=i;const t=i>=0?T[i]:{t:'',m:''};$('dl-m-tit').textContent=i>=0?'Editar texto':'Novo texto';$('dl-m-del').style.display=i>=0?'':'none';
   $('dl-m-t').value=[t.t,t.m].filter(Boolean).join(' ');etqR=t.r||0;$('dl-m-rot').classList.toggle('on',!!etqR);$('dl-mod').classList.add('open');setTimeout(()=>$('dl-m-t').focus(),30)}
