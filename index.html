@@ -182,6 +182,18 @@ input.m{color:var(--cy);text-align:right}
 #dlbox .slot.a text{fill:var(--cy)}.slot.b text{fill:var(--ye)}
 #dlbox .ed{position:absolute;width:100px;height:44px;font:inherit;font-size:21px;font-weight:700;text-align:center;color:#0b1a1d;border:2px solid #fff;border-radius:8px;outline:none;transform:translate(-50%,-50%);z-index:3}
 #dlbox,#dl-mod{--ye:#ffd166}
+#dlbox:not(.cheia) .bar,#dlbox:not(.cheia) .dica{display:none}
+#dlbox:not(.cheia) #dl-wrap{height:130px;cursor:pointer}
+#dlbox:not(.cheia) #dl-cv{pointer-events:none}
+#dlbox:not(.cheia) .ctx{display:none}
+#dlabre-x{}
+.edhd .dlabre{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;margin-left:auto;margin-right:8px;border-radius:19px;font-size:13.5px;border:1px solid var(--cy);background:rgba(17,21,26,.92);color:var(--cy);font-weight:700;font-size:14.5px;white-space:nowrap;z-index:3}
+.edhd .dlabre[hidden]{display:none}
+#dlbox #dl-b-ok{display:none}
+#dlbox.cheia #dl-b-ok{display:block;margin-left:6px;min-height:38px;padding:0 16px;background:var(--cy);border-color:var(--cy);color:#0b1a1d;font-weight:700}
+#dlbox.cheia{position:fixed;inset:0;z-index:60;background:var(--panel);display:flex;flex-direction:column;padding:calc(6px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))}
+#dlbox.cheia #dl-wrap{flex:1;height:auto;min-height:0;margin:0}
+#dl-mod{z-index:70!important}
 #dlbox .bar{position:relative;display:flex;gap:2px;align-items:center;flex-wrap:nowrap}
 #dlbox .ib{display:flex;align-items:center;gap:5px;min-height:38px;padding:0 8px;font-size:13.5px;white-space:nowrap;background:transparent;border-color:transparent;color:var(--ink)}
 #dlbox .ib:active{background:#2a313b}
@@ -206,6 +218,14 @@ input.m{color:var(--cy);text-align:right}
 #dlbox .dica{padding:0 2px 6px}
 #dlbox .leg{display:flex;gap:14px;justify-content:center;font-size:12.5px;color:var(--mut);margin:-2px 0 8px}
 #dlbox .leg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.cfm{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px}
+.cfm.open{display:flex}
+.cbox{width:100%;max-width:340px;background:#1f252e;border:1px solid #3a4351;border-radius:14px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.cbox strong{display:block;font-size:19px;margin-bottom:6px}
+.cbox p{margin:0 0 16px;color:var(--mut);font-size:15px;line-height:1.4}
+.cbt{display:flex;gap:10px;justify-content:flex-end}
+.cbt button{min-height:44px;padding:0 18px}
+.cbt .perigo{background:#d64545;border-color:#d64545;color:#fff;font-weight:700}
 </style>
 </head>
 <body>
@@ -240,7 +260,7 @@ input.m{color:var(--cy);text-align:right}
 
 <div class="sheet" id="sheet" role="dialog" aria-label="Medidas do vão">
   <form id="frm" autocomplete="off">
-    <div class="edhd"><b id="ed-mo">Sem modelo</b><button type="button" id="b-tmo">Trocar modelo</button></div>
+    <div class="edhd"><b id="ed-mo">Sem modelo</b><button type="button" class="dlabre" hidden id="dl-abre"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Editar</span></button><button type="button" id="b-tmo">Trocar modelo</button></div>
     <div class="edw" id="edw"></div>
     <div id="dlbox" hidden>
   <div class="bar">
@@ -256,6 +276,7 @@ input.m{color:var(--cy);text-align:right}
       <hr>
       <button type="button" id="dl-b-clr" class="warn">Limpar desenho</button>
     </div>
+    <button type="button" id="dl-b-ok" class="pri">Pronto</button>
   </div>
   <div class="dica" id="dl-dica"></div>
   <div id="dl-wrap"><svg id="dl-cv"></svg>
@@ -363,6 +384,10 @@ input.m{color:var(--cy);text-align:right}
     <input id="dl-m-t" placeholder="ex.: Puxador 1050" enterkeyhint="done">
     <div class="bt"><button type="button" id="dl-m-rot">Girar 90°</button><button type="button" id="dl-m-del">Excluir</button><span class="sp"></span><button type="button" id="dl-m-no">Cancelar</button><button type="button" id="dl-m-ok" class="on">OK</button></div>
   </div></div>
+<div class="cfm" id="cfm" role="alertdialog" aria-modal="true" aria-labelledby="cfm-t"><div class="cbox">
+  <strong id="cfm-t"></strong><p id="cfm-x"></p>
+  <div class="cbt"><button type="button" id="cfm-no">Cancelar</button><button type="button" id="cfm-ok" class="perigo">Limpar</button></div>
+</div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -588,7 +613,14 @@ function rotulos(){
   lb('f-li').textContent=c?'Larg. inf. lado passante':'Largura inferior';
 }
 const ehLinear=k=>/^(BOX2|CANTO2|PCORR2)/.test(k||'');
-function modoLivre(){const on=selMo==='LIVRE';$('dlbox').hidden=!on;$('edw').hidden=on;document.querySelector('.edtip').hidden=on;document.querySelector('.edpe').hidden=on;const pn=document.querySelector('.pn');if(pn)pn.closest('.det').hidden=on}
+function dlCheia(on){const b=$('dlbox');if(on===b.classList.contains('cheia'))return;if(!on)DLE.solta();b.classList.toggle('cheia',on);document.body.style.overflow=on?'hidden':'';
+  try{if(on&&document.documentElement.requestFullscreen&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
+  setTimeout(DLE.mostra,60);setTimeout(DLE.mostra,350)}
+$('dl-abre').addEventListener('click',()=>dlCheia(true));
+$('dl-wrap').addEventListener('click',e=>{if(!$('dlbox').classList.contains('cheia')&&!e.target.closest('#dl-abre'))dlCheia(true)});
+$('dl-b-ok').addEventListener('click',()=>{dlCheia(false);live();setTimeout(()=>{const l=$('f-lo').closest('div');l&&l.scrollIntoView({block:'center',behavior:'smooth'})},120)});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&$('dlbox').classList.contains('cheia')){}});
+function modoLivre(){const on=selMo==='LIVRE';if(!on)dlCheia(false);$('dl-abre').hidden=!on;$('dlbox').hidden=!on;$('edw').hidden=on;document.querySelector('.edtip').hidden=on;document.querySelector('.edpe').hidden=on;const pn=document.querySelector('.pn');if(pn)pn.closest('.det').hidden=on}
 function marcaModelo(){rotulos();modoLivre();$('w-pf').hidden=!ehLinear(selMo);$('strip').querySelectorAll('.mo').forEach(b=>{const on=b.dataset.mo===selMo;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)})}
 const PV={mag:'var(--mag)',cy:'var(--cy)',ink:'var(--ink)',mut:'var(--mut)',warn:'#ffd25a',font:'Archivo Narrow,sans-serif'};
 const PX={mag:'#e021e0',cy:'#18c8d6',ink:'#f2f4f7',mut:'#8b95a3',warn:'#ffd25a',font:'Arial Narrow,Arial,Helvetica,sans-serif'};
@@ -643,7 +675,7 @@ function montaModelos(){
 }
 function pedeModelo(){montaModelos();$('mgrid').querySelectorAll('.mo').forEach(b=>b.classList.toggle('on',b.dataset.mo===selMo));$('mov').classList.add('open')}
 $('mgrid').addEventListener('click',e=>{const b=e.target.closest('.mo');if(!b||cur<0)return;
-  const era=selMo;selMo=b.dataset.mo;if(selMo==='LIVRE'&&era!=='LIVRE')DLE.carrega(vaos[cur].dl);marcaModelo();live();$('mov').classList.remove('open');desenhaEd();if(selMo==='LIVRE')requestAnimationFrame(DLE.mostra)});
+  const era=selMo;selMo=b.dataset.mo;if(selMo==='LIVRE'&&era!=='LIVRE')DLE.carrega(vaos[cur].dl);marcaModelo();live();$('mov').classList.remove('open');desenhaEd();if(selMo==='LIVRE'){requestAnimationFrame(DLE.mostra);dlCheia(true)}});
 $('m-x').addEventListener('click',()=>$('mov').classList.remove('open'));
 $('b-tmo').addEventListener('click',()=>{if(cur>=0){fechaCota(true);pedeModelo()}});
 
@@ -669,7 +701,7 @@ function open(i){
   if(isEmpty(v)&&!v.mo)pedeModelo();
   requestAnimationFrame(()=>{const el=grid.querySelector(`[data-i="${i}"]`);el&&el.scrollIntoView({block:'nearest',behavior:'smooth'})});
 }
-function close(){if($('edin'))fechaCota(true);cur=-1;sheet.classList.remove('open');document.activeElement&&document.activeElement.blur();render();setSheetH()}
+function close(){dlCheia(false);if($('edin'))fechaCota(true);cur=-1;sheet.classList.remove('open');document.activeElement&&document.activeElement.blur();render();setSheetH()}
 function live(){
   if(cur<0)return;
   vaos[cur]={id:vaos[cur].id,n:D.lo.value.trim(),ls:F.ls.value.trim(),li:F.li.value.trim(),ae:F.ae.value.trim(),ad:F.ad.value.trim(),pe:selPe?F.pe.value.trim():'',pt:selPe,rt:selRb,rb:selRb?F.rb.value.trim():'',mo:selMo,dl:selMo==='LIVRE'?DLE.dados():null,lo:D.lo.value.trim(),vi:D.vi.value.trim(),cm:D.cm.value.trim(),ob:D.ob.value.trim(),pf:D.pf.value.trim(),rs:selRs,rl:D.rl.value.trim(),ra:D.ra.value.trim(),pn:selPn,...Object.fromEntries(PNK.map(k=>[k,selPn?D[k].value.trim():'']))};
@@ -748,10 +780,17 @@ $('frm').addEventListener('submit',e=>{
 });
 $('b-close').addEventListener('click',close);
 $('b-del').addEventListener('click',()=>{if(cur<0)return;delFoto(vaos[cur].id);vaos.splice(cur,1);if(!vaos.length)vaos.push(blank());save();close();toast('Vão excluído')});
-$('b-clear').addEventListener('click',e=>{
-  const b=e.currentTarget;
-  if(b.dataset.arm){[...urls.keys()].forEach(soltaFoto);vaos=fresh();save();renderFotos();cliente='';fC.value='';try{localStorage.removeItem('vaos-cliente')}catch(e){}setAtual(null);limpaOrfas();close();b.textContent='Limpar';delete b.dataset.arm;toast('Tudo limpo');return}
-  b.dataset.arm=1;b.textContent=sujo()?'Não salva! Toque de novo':'Toque de novo';setTimeout(()=>{b.textContent='Limpar';delete b.dataset.arm},3000);
+/* janelinha de confirmação (Cancelar / ação) */
+function confirma(tit,txt,ok){return new Promise(res=>{
+  const c=$('cfm');$('cfm-t').textContent=tit;$('cfm-x').textContent=txt||'';$('cfm-x').hidden=!txt;$('cfm-ok').textContent=ok||'Limpar';c.classList.add('open');
+  const fim=v=>{c.classList.remove('open');$('cfm-ok').onclick=$('cfm-no').onclick=c.onclick=null;res(v)};
+  $('cfm-ok').onclick=()=>fim(true);$('cfm-no').onclick=()=>fim(false);c.onclick=e=>{if(e.target===c)fim(false)};
+  setTimeout(()=>$('cfm-no').focus(),30);
+})}
+$('b-clear').addEventListener('click',async()=>{
+  const ok=await confirma('Limpar tudo?',sujo()?'Esta medição ainda não foi salva. Tudo o que está na tela (vãos, fotos e nome do cliente) será apagado.':'Tudo o que está na tela (vãos, fotos e nome do cliente) será apagado. As medições salvas no Histórico continuam lá.','Limpar tudo');
+  if(!ok)return;
+  [...urls.keys()].forEach(soltaFoto);vaos=fresh();save();renderFotos();cliente='';fC.value='';try{localStorage.removeItem('vaos-cliente')}catch(e){}setAtual(null);limpaOrfas();close();toast('Tudo limpo');
 });
 function textoLista(){
   const q=s=>fmt(s)||'?';
@@ -1444,29 +1483,31 @@ function abreSlot(i,lado){
   const sx=px*m.a+m.e-r.left,sy=py*m.d+m.f-r.top;
   inp.style.left=Math.min(Math.max(sx,55),r.width-55)+'px';inp.style.top=Math.min(Math.max(sy,26),r.height-26)+'px';
   wrap.appendChild(inp);inp.focus();inp.select();edSlot={i,lado};
-  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();fechaEd();desenha()}});
-  inp.addEventListener('blur',()=>setTimeout(()=>{if($('dl-ed')===inp){fechaEd();desenha()}},120));
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();fechaEd();zera();desenha()}});
+  inp.addEventListener('blur',()=>setTimeout(()=>{if($('dl-ed')===inp){fechaEd();zera();desenha()}},120));
 }
+/* depois de cada ação, volta à estaca zero: nada selecionado */
+function zera(){SS=[];sel=-1;pend=null}
 function fechaEd(){const i=$('dl-ed');if(!i)return;if(edSlot&&L[edSlot.i]){const v=i.value.trim().replace(',','.');if(v!==L[edSlot.i][edSlot.lado]){salvaHist();L[edSlot.i][edSlot.lado]=v}}i.remove();edSlot=null}
 
 $('dl-b-ang').onclick=()=>{trava=!trava;$('dl-b-ang').classList.toggle('on',trava)};
 $('dl-b-undo').onclick=()=>{fechaEd();pend=null;if(!hist.length)return;{const h=JSON.parse(hist.pop());L=h.L;T=h.T||[]}SS=[];sel=-1;selT=-1;desenha()};
 function grupo(){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;SS.forEach(k=>{const l=L[k];x0=Math.min(x0,l.x1,l.x2);x1=Math.max(x1,l.x1,l.x2);y0=Math.min(y0,l.y1,l.y2);y1=Math.max(y1,l.y1,l.y2)});return [(x0+x1)/2,(y0+y1)/2]}
-$('dl-b-tr').onclick=()=>{fechaEd();if(!SS.length)return;salvaHist();const v=!SS.every(k=>L[k].tr);SS.forEach(k=>L[k].tr=v);desenha()};
+$('dl-b-tr').onclick=()=>{fechaEd();if(!SS.length)return;salvaHist();const v=!SS.every(k=>L[k].tr);SS.forEach(k=>L[k].tr=v);zera();desenha()};
 $('dl-b-rot').onclick=()=>{fechaEd();if(!SS.length)return;salvaHist();const [cx,cy]=grupo(),r=(x,y)=>[cx-(y-cy),cy+(x-cx)];
-  SS.forEach(k=>{const l=L[k];[l.x1,l.y1]=r(l.x1,l.y1);[l.x2,l.y2]=r(l.x2,l.y2)});pend=null;desenha()};
+  SS.forEach(k=>{const l=L[k];[l.x1,l.y1]=r(l.x1,l.y1);[l.x2,l.y2]=r(l.x2,l.y2)});zera();desenha()};
 $('dl-b-esp').onclick=()=>{fechaEd();if(!SS.length)return;salvaHist();const [cx]=grupo(); // espelha na vertical que passa pelo meio da seleção
-  SS.forEach(k=>{const l=L[k];l.x1=2*cx-l.x1;l.x2=2*cx-l.x2;[l.a,l.b]=[l.b,l.a]});pend=null;desenha()};
+  SS.forEach(k=>{const l=L[k];l.x1=2*cx-l.x1;l.x2=2*cx-l.x2;[l.a,l.b]=[l.b,l.a]});zera();desenha()};
 $('dl-b-dup').onclick=()=>{fechaEd();if(!SS.length)return;salvaHist();const o=30/V.s,nv=[];
-  SS.forEach(k=>{const l=L[k];L.push({...l,x1:l.x1+o,y1:l.y1+o,x2:l.x2+o,y2:l.y2+o});nv.push(L.length-1)});SS=nv;sel=SS.length===1?SS[0]:-1;pend=null;desenha()};
-$('dl-b-inv').onclick=()=>{fechaEd();if(!SS.length)return;salvaHist();SS.forEach(k=>{const l=L[k];[l.a,l.b]=[l.b,l.a]});desenha()};
+  SS.forEach(k=>{const l=L[k];L.push({...l,x1:l.x1+o,y1:l.y1+o,x2:l.x2+o,y2:l.y2+o});nv.push(L.length-1)});zera();desenha()};
+$('dl-b-inv').onclick=()=>{fechaEd();if(!SS.length)return;salvaHist();SS.forEach(k=>{const l=L[k];[l.a,l.b]=[l.b,l.a]});zera();desenha()};
 $('dl-b-del').onclick=()=>{fechaEd();pend=null;if(!SS.length)return;salvaHist();[...SS].sort((a,b)=>b-a).forEach(k=>L.splice(k,1));SS=[];sel=-1;desenha()};
-$('dl-b-clr').onclick=()=>{const b=$('dl-b-clr');if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Toque de novo para limpar';setTimeout(()=>{b.textContent='Limpar desenho';delete b.dataset.arm},3000);return}b.textContent='Limpar desenho';delete b.dataset.arm;$('dl-menu').hidden=true;fechaEd();pend=null;if(!L.length&&!T.length)return;salvaHist();L=[];T=[];SS=[];sel=-1;selT=-1;desenha()};
+$('dl-b-clr').onclick=async()=>{$('dl-menu').hidden=true;if(!(L.length||T.length))return;if(!await confirma('Limpar o desenho?','Todas as linhas, medidas e textos deste vão serão apagados. Dá para voltar com Desfazer.','Limpar'))return;fechaEd();pend=null;if(!L.length&&!T.length)return;salvaHist();L=[];T=[];SS=[];sel=-1;selT=-1;desenha()};
 $('dl-b-lc').onclick=()=>{verLc=!verLc;$('dl-b-lc').classList.toggle('on',verLc);desenha()};
 $('dl-b-med').onclick=()=>{verMed=!verMed;$('dl-b-med').classList.toggle('on',verMed);desenha()};
 function ajusta(){if(!L.length&&!T.length){V={s:1,tx:0,ty:0};desenha();return}
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;T.forEach(t=>{x0=Math.min(x0,t.x);x1=Math.max(x1,t.x);y0=Math.min(y0,t.y);y1=Math.max(y1,t.y)});L.forEach(l=>{x0=Math.min(x0,l.x1,l.x2);x1=Math.max(x1,l.x1,l.x2);y0=Math.min(y0,l.y1,l.y2);y1=Math.max(y1,l.y1,l.y2)});
-  const W=wrap.clientWidth,H=wrap.clientHeight,M=70,bw=Math.max(x1-x0,1),bh=Math.max(y1-y0,1);
+  const W=wrap.clientWidth,H=wrap.clientHeight,M=Math.min(70,H*.14),bw=Math.max(x1-x0,1),bh=Math.max(y1-y0,1);
   const ns=Math.min(8,Math.max(.25,Math.min((W-2*M)/bw,(H-2*M)/bh)));V={s:ns,tx:W/2-(x0+x1)/2*ns,ty:H/2-(y0+y1)/2*ns};desenha()}
 $('dl-b-fit').onclick=()=>{fechaEd();ajusta()};
 {const mb=$('dl-b-mais'),mn=$('dl-menu');mb.onclick=e=>{e.stopPropagation();mn.hidden=!mn.hidden};
@@ -1489,7 +1530,8 @@ desenha=function(){_des();const j=JSON.stringify({L,T});if(j!==ultimo){ultimo=j;
 function carrega(d){fechaEd();L=d&&d.L?JSON.parse(JSON.stringify(d.L)):[];T=d&&d.T?JSON.parse(JSON.stringify(d.T)):[];hist=[];SS=[];sel=-1;pend=null;arr=null;V={s:1,tx:0,ty:0};ultimo=JSON.stringify({L,T})}
 function mostra(){if(L.length||T.length)ajusta();else desenha()}
 window.addEventListener('resize',()=>{if(wrap.clientWidth)_des()});
-return {carrega,mostra,dados:()=>(L.length||T.length)?JSON.parse(JSON.stringify({L,T})):null,set muda(f){onMuda=f}};
+function solta(){fechaEd();pend=null;SS=[];sel=-1;const m=$('dl-menu');if(m)m.hidden=true;_des()}
+return {carrega,mostra,solta,dados:()=>(L.length||T.length)?JSON.parse(JSON.stringify({L,T})):null,set muda(f){onMuda=f}};
 })();
 DLE.muda=()=>{if(cur>=0&&selMo==='LIVRE')live()};
 render();
