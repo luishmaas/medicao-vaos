@@ -1316,13 +1316,35 @@ function gdIniciaCli(){
     callback:r=>{const w=tokEspera;tokEspera=null;
       if(r&&r.access_token){gtok={t:r.access_token,exp:Date.now()+(+r.expires_in||3600)*1000};try{localStorage.setItem('vaos-gtok',JSON.stringify(gtok))}catch(e){}w&&w.res(gtok.t)}
       else w&&w.rej(new Error('sem login'))},
-    error_callback:()=>{const w=tokEspera;tokEspera=null;w&&w.rej(new Error('login cancelado'))}});
+    error_callback:er=>{gdUltErro=er&&er.type||'';const w=tokEspera;tokEspera=null;w&&w.rej(new Error('login cancelado'))}});
+}
+/* A janelinha do Google não funciona bem no app instalado (iPhone e Android):
+   o login vai para a página do Google e volta para o app com a permissão no endereço */
+const gdIOS=true;
+const GDRET=location.origin+'/medicao-vaos/';
+function gdRedireciona(depois){
+  const st=Math.random().toString(36).slice(2);
+  try{localStorage.setItem('vaos-gd-st',st);localStorage.setItem('vaos-gd-depois',depois||'sync')}catch(e){}
+  location.href='https://accounts.google.com/o/oauth2/v2/auth?'+qs({client_id:GCID,redirect_uri:GDRET,response_type:'token',scope:GSCOPE,include_granted_scopes:'true',state:st,...(gdOn?{}:{prompt:'consent'})});
+}
+function gdVoltaDoGoogle(){ /* chegou de volta do login (iPhone): o token vem no endereço */
+  if(!/access_token=|error=/.test(location.hash))return;
+  const p=new URLSearchParams(location.hash.slice(1));let st='',dep='sync';
+  try{st=localStorage.getItem('vaos-gd-st')||'';dep=localStorage.getItem('vaos-gd-depois')||'sync';localStorage.removeItem('vaos-gd-st');localStorage.removeItem('vaos-gd-depois')}catch(e){}
+  history.replaceState(null,'',location.pathname+location.search);
+  if(p.get('error')||!p.get('access_token')||p.get('state')!==st){toast('Não entrou no Google');return}
+  gtok={t:p.get('access_token'),exp:Date.now()+(+p.get('expires_in')||3600)*1000};
+  gdOn=true;try{localStorage.setItem('vaos-gtok',JSON.stringify(gtok));localStorage.setItem('vaos-gd','1')}catch(e){}
+  if(dep==='conectar')toast('Google Drive conectado');
+  setTimeout(()=>gdSincroniza(true),800);
 }
 /* precisa ser chamado direto no toque (o Google abre uma janelinha) */
+let gdUltErro='';
 function gdToken(){
   return new Promise((res,rej)=>{
     if(tokOk())return res(gtok.t);
     if(!navigator.onLine)return rej(new Error('offline'));
+    if(gdIOS){rej(new Error('ios'));return}
     if(!tokCli){gdCarrega();return rej(new Error('carregando'))}
     tokEspera={res,rej};
     try{tokCli.requestAccessToken({prompt:gdOn?'':'consent'})}catch(e){tokEspera=null;rej(e)}
@@ -1435,7 +1457,8 @@ async function gdSincroniza(avisa){
 function gdVai(avisa){
   if(!gdOn||!ehSite)return;
   if(tokOk()){gdSincroniza(avisa);return}
-  gdToken().then(()=>gdSincroniza(avisa)).catch(e=>{if(avisa&&e.message!=='carregando')toast(!navigator.onLine?'Sem internet: envia depois':'Não entrou no Google')});
+  if(gdIOS){if(avisa&&navigator.onLine)gdRedireciona('sync');else if(avisa)toast('Sem internet: envia depois');return}
+  gdToken().then(()=>gdSincroniza(avisa)).catch(e=>{if(avisa&&e.message!=='carregando')toast(!navigator.onLine?'Sem internet: envia depois':'Não entrou no Google'+(gdUltErro?' ('+gdUltErro+')':''))});
 }
 function gdMarca(){
   const b=$('b-gd');if(!b)return;
@@ -1446,8 +1469,9 @@ function gdMarca(){
 function gdConecta(){
   if(!ehSite){toast('Abra pelo app instalado para usar o Google Drive');return}
   if(!navigator.onLine){toast('Precisa de internet para conectar');return}
+  if(gdIOS){gdRedireciona('conectar');return}
   if(!tokCli){gdCarrega();toast('Carregando o Google… toque de novo');return}
-  gdToken().then(()=>{gdOn=true;try{localStorage.setItem('vaos-gd','1')}catch(e){}gdMarca();toast('Google Drive conectado');gdSincroniza(true)}).catch(()=>toast('Não entrou no Google'));
+  gdToken().then(()=>{gdOn=true;try{localStorage.setItem('vaos-gd','1')}catch(e){}gdMarca();toast('Google Drive conectado');gdSincroniza(true)}).catch(()=>toast('Não entrou no Google'+(gdUltErro?' ('+gdUltErro+')':'')));
 }
 function gdDesconecta(){
   gdOn=false;try{localStorage.removeItem('vaos-gd');localStorage.removeItem('vaos-gtok')}catch(e){}
@@ -1461,7 +1485,8 @@ $('h-gd').addEventListener('click',e=>{
   else if(e.target.closest('#h-gdx'))confirma('Desconectar o Google Drive?','As medições que já estão no Drive continuam lá. Este aparelho para de enviar e de receber.','Desconectar').then(ok=>ok&&gdDesconecta());
 });
 window.addEventListener('online',()=>{if(gdOn&&tokOk())gdSincroniza(false)});
-if(ehSite&&navigator.onLine)gdCarrega();
+if(ehSite&&navigator.onLine&&!gdIOS)gdCarrega();
+gdVoltaDoGoogle();
 gdMarca();
 if(gdOn&&tokOk())setTimeout(()=>gdSincroniza(false),1500);
 
