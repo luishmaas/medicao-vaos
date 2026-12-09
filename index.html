@@ -167,6 +167,11 @@ input.m{color:var(--cy);text-align:right}
 #dl-mod .mbox label{font-size:13px;color:var(--mut)}
 #dl-mod .mbox input{font:inherit;font-size:17px;padding:10px;border-radius:8px;border:1px solid #3a4351;background:#11151a;color:var(--ink)}
 #dl-mod .mbox .bt{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.mbox .bt .sp{flex:1}
+#dlbox .ib.so span{display:none}
+#dlbox .ib.on{color:#7ee0a0;background:rgba(126,224,160,.12)}
+#dlbox .cdim{stroke:#7ee0a0;stroke-width:1;fill:none;opacity:.9}
+#dlbox .ctx2{fill:#7ee0a0;font-weight:700;font-size:13.5px;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#1d232b;stroke-width:4px;stroke-linejoin:round}
+#dlbox .cta{cursor:grab}
 #dlbox .pend{fill:none;stroke:#ffd166;stroke-width:2;animation:dlpp 1.2s ease-in-out infinite}
 @keyframes dlpp{50%{stroke-opacity:.3}}
 #dlbox .tr{fill:none;stroke:var(--mag);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
@@ -189,8 +194,11 @@ input.m{color:var(--cy);text-align:right}
 #dlabre-x{}
 .edhd .dlabre{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;margin-left:auto;margin-right:8px;border-radius:19px;font-size:13.5px;border:1px solid var(--cy);background:rgba(17,21,26,.92);color:var(--cy);font-weight:700;font-size:14.5px;white-space:nowrap;z-index:3}
 .edhd .dlabre[hidden]{display:none}
-#dlbox #dl-b-ok{display:none}
-#dlbox.cheia #dl-b-ok{display:block;margin-left:6px;min-height:38px;padding:0 16px;background:var(--cy);border-color:var(--cy);color:#0b1a1d;font-weight:700}
+#dlbox .dlflut{display:none}
+#dlbox.cheia .dlflut{display:flex;position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));z-index:65;flex-direction:column;align-items:flex-end;gap:10px}
+#dlbox .dlflut button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:52px;min-width:52px;padding:0 14px;border-radius:26px;border:1px solid #3a4351;background:rgba(31,37,46,.95);color:var(--ink);font-weight:700;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+#dlbox .dlflut #dl-b-ok{background:var(--cy);border-color:var(--cy);color:#0b1a1d;padding:0 18px}
+#dlbox.cheia{touch-action:none}
 #dlbox.cheia{position:fixed;inset:0;z-index:60;background:var(--panel);display:flex;flex-direction:column;padding:calc(6px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))}
 #dlbox.cheia #dl-wrap{flex:1;height:auto;min-height:0;margin:0}
 #dl-mod{z-index:70!important}
@@ -266,9 +274,10 @@ input.m{color:var(--cy);text-align:right}
   <div class="bar">
     <button type="button" id="dl-b-undo" class="ib"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg><span>Desfazer</span></button>
     <button type="button" id="dl-b-etq" class="ib"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6V4h12v2M10 4v14M7 18h6"/><path d="M18 13v6M15 16h6"/></svg><span>Texto</span></button>
-    <button type="button" id="dl-b-fit" class="ib"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Ajustar</span></button>
+    <button type="button" id="dl-b-cota" class="ib"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8v8M20 8v8M4 12h16"/><path d="M7 9.5 4 12l3 2.5M17 9.5l3 2.5-3 2.5"/></svg><span>Cota</span></button>
+    <button type="button" id="dl-b-fit" class="ib so"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Ajustar</span></button>
     <span class="sp"></span>
-    <button type="button" id="dl-b-mais" class="ib" aria-haspopup="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/></svg><span>Opções</span></button>
+    <button type="button" id="dl-b-mais" class="ib so" aria-haspopup="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/></svg><span>Opções</span></button>
     <div class="dlmenu" id="dl-menu" hidden>
       <button type="button" id="dl-b-ang" class="ck on">Travar ângulos (45°)</button>
       <button type="button" id="dl-b-med" class="ck on">Mostrar medidas</button>
@@ -276,9 +285,12 @@ input.m{color:var(--cy);text-align:right}
       <hr>
       <button type="button" id="dl-b-clr" class="warn">Limpar desenho</button>
     </div>
-    <button type="button" id="dl-b-ok" class="pri">Pronto</button>
   </div>
   <div class="dica" id="dl-dica"></div>
+  <div class="dlflut">
+    <button type="button" id="dl-f-fit" aria-label="Ajustar à tela"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button type="button" id="dl-b-ok"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"/></svg><span>Pronto</span></button>
+  </div>
   <div id="dl-wrap"><svg id="dl-cv"></svg>
     <div class="ctx" id="dl-ctx" hidden>
       <button type="button" id="dl-b-rot"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg><span>Girar</span></button>
@@ -476,9 +488,10 @@ function cotasCanto(v,P,g){
 /* desenho livre dentro do quadro do vão (cartão, imagem e PDF) */
 function livreSvg(d,P){
   const X0=12,Y0=50,BW=196,BH=172,M=16;
-  if(!d||!(d.L&&d.L.length||d.T&&d.T.length))return `<text x="110" y="136" text-anchor="middle" font-size="14" fill="${P.mut}">desenho livre</text>`;
-  const Ls=d.L||[],Ts=d.T||[];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  if(!d||!(d.L&&d.L.length||d.T&&d.T.length||d.C&&d.C.length))return `<text x="110" y="136" text-anchor="middle" font-size="14" fill="${P.mut}">desenho livre</text>`;
+  const Ls=d.L||[],Ts=d.T||[],Cs=d.C||[];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   Ls.forEach(l=>{x0=Math.min(x0,l.x1,l.x2);x1=Math.max(x1,l.x1,l.x2);y0=Math.min(y0,l.y1,l.y2);y1=Math.max(y1,l.y1,l.y2)});
+  Cs.forEach(c=>{x0=Math.min(x0,c.x1,c.x2);x1=Math.max(x1,c.x1,c.x2);y0=Math.min(y0,c.y1,c.y2);y1=Math.max(y1,c.y1,c.y2)});
   Ts.forEach(t=>{x0=Math.min(x0,t.x);x1=Math.max(x1,t.x);y0=Math.min(y0,t.y);y1=Math.max(y1,t.y)});
   const bw=Math.max(x1-x0,1),bh=Math.max(y1-y0,1),k=Math.min((BW-2*M)/bw,(BH-2*M)/bh,4),ox=X0+BW/2-(x0+x1)/2*k,oy=Y0+BH/2-(y0+y1)/2*k;
   const X=x=>(x*k+ox).toFixed(1),Y=y=>(y*k+oy).toFixed(1),f=`font-family="${P.font}"`,cB=P.warn;
@@ -497,6 +510,15 @@ function livreSvg(d,P){
       s+=`<text transform="translate(${mx.toFixed(1)} ${my.toFixed(1)}) rotate(${ang.toFixed(1)})" text-anchor="middle" dominant-baseline="central" font-size="11.5" font-weight="700" fill="${c}" ${f}>${esc(v)}</text>`;
     }
   });
+  Cs.forEach(c=>{if(!c.v)return;
+    const mx0=(c.x1+c.x2)/2,my0=(c.y1+c.y2)/2;let ux,uy,nx,ny;
+    if(c.t==='h'){ux=1;uy=0;nx=0;ny=-1}else if(c.t==='v'){ux=0;uy=1;nx=-1;ny=0}else{const q=Math.hypot(c.x2-c.x1,c.y2-c.y1)||1;ux=(c.x2-c.x1)/q;uy=(c.y2-c.y1)/q;nx=-uy;ny=ux}
+    const lx=mx0+nx*c.o,ly=my0+ny*c.o,pr=(x,y)=>{const t=(x-lx)*ux+(y-ly)*uy;return [lx+ux*t,ly+uy*t]};
+    const A=pr(c.x1,c.y1),B=pr(c.x2,c.y2),a=[+X(A[0]),+Y(A[1])],b=[+X(B[0]),+Y(B[1])],p1=[+X(c.x1),+Y(c.y1)],p2=[+X(c.x2),+Y(c.y2)],sg=c.o>=0?1:-1,qx=nx*sg,qy=ny*sg,cc=P.ok||'#2e9e5b';
+    s+=`<path d="M${p1[0]} ${p1[1]}L${(a[0]+qx*3).toFixed(1)} ${(a[1]+qy*3).toFixed(1)}M${p2[0]} ${p2[1]}L${(b[0]+qx*3).toFixed(1)} ${(b[1]+qy*3).toFixed(1)}M${a[0]} ${a[1]}L${b[0]} ${b[1]}" stroke="${cc}" stroke-width=".7" fill="none"/>`;
+    let ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;if(ang>90)ang-=180;if(ang<=-90)ang+=180;
+    const mx=(a[0]+b[0])/2+qx*7,my=(a[1]+b[1])/2+qy*7;
+    s+=`<text transform="translate(${mx.toFixed(1)} ${my.toFixed(1)}) rotate(${ang.toFixed(1)})" text-anchor="middle" dominant-baseline="central" font-size="11.5" font-weight="700" fill="${cc}" ${f}>${esc(c.v)}</text>`});
   Ts.forEach(t=>{const x=+X(t.x),y=+Y(t.y),tx=[t.t,t.m].filter(Boolean).join(' '),w=tx.length*5.2+8;
     s+=`<g${t.r?` transform="rotate(-90 ${x} ${y})"`:''}><rect x="${(x-w/2).toFixed(1)}" y="${(y-7).toFixed(1)}" width="${w.toFixed(1)}" height="14" rx="3" fill="none" stroke="${P.mut}" stroke-width=".7"/><text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="700" fill="${P.ink}" ${f}>${esc(tx)}</text></g>`});
   return s;
@@ -613,16 +635,23 @@ function rotulos(){
   lb('f-li').textContent=c?'Larg. inf. lado passante':'Largura inferior';
 }
 const ehLinear=k=>/^(BOX2|CANTO2|PCORR2)/.test(k||'');
-function dlCheia(on){const b=$('dlbox');if(on===b.classList.contains('cheia'))return;if(!on)DLE.solta();b.classList.toggle('cheia',on);document.body.style.overflow=on?'hidden':'';
+const dlLugar=document.createComment('dl');$('dlbox').before(dlLugar);
+function dlCheia(on){const b=$('dlbox');if(on===b.classList.contains('cheia'))return;if(!on)DLE.solta();
+  if(on)document.body.appendChild(b);else dlLugar.after(b); // em tela cheia o desenho sai de dentro da ficha (no iPhone a ficha prendia ele)
+  b.classList.toggle('cheia',on);document.body.style.overflow=on?'hidden':'';
   try{if(on&&document.documentElement.requestFullscreen&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
   setTimeout(DLE.mostra,60);setTimeout(DLE.mostra,350)}
 $('dl-abre').addEventListener('click',()=>dlCheia(true));
+$('dl-f-fit').addEventListener('click',()=>$('dl-b-fit').click());
+/* iPhone: não deixa o Safari dar zoom na página inteira enquanto desenha */
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>{if($('dlbox').classList.contains('cheia'))e.preventDefault()},{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1&&$('dlbox').classList.contains('cheia'))e.preventDefault()},{passive:false});
 $('dl-wrap').addEventListener('click',e=>{if(!$('dlbox').classList.contains('cheia')&&!e.target.closest('#dl-abre'))dlCheia(true)});
 $('dl-b-ok').addEventListener('click',()=>{dlCheia(false);live();setTimeout(()=>{const l=$('f-lo').closest('div');l&&l.scrollIntoView({block:'center',behavior:'smooth'})},120)});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&$('dlbox').classList.contains('cheia')){}});
 function modoLivre(){const on=selMo==='LIVRE';if(!on)dlCheia(false);$('dl-abre').hidden=!on;$('dlbox').hidden=!on;$('edw').hidden=on;document.querySelector('.edtip').hidden=on;document.querySelector('.edpe').hidden=on;const pn=document.querySelector('.pn');if(pn)pn.closest('.det').hidden=on}
 function marcaModelo(){rotulos();modoLivre();$('w-pf').hidden=!ehLinear(selMo);$('strip').querySelectorAll('.mo').forEach(b=>{const on=b.dataset.mo===selMo;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)})}
-const PV={mag:'var(--mag)',cy:'var(--cy)',ink:'var(--ink)',mut:'var(--mut)',warn:'#ffd25a',font:'Archivo Narrow,sans-serif'};
+const PV={mag:'var(--mag)',cy:'var(--cy)',ink:'var(--ink)',mut:'var(--mut)',warn:'#ffd25a',ok:'#7ee0a0',font:'Archivo Narrow,sans-serif'};
 const PX={mag:'#e021e0',cy:'#18c8d6',ink:'#f2f4f7',mut:'#8b95a3',warn:'#ffd25a',font:'Arial Narrow,Arial,Helvetica,sans-serif'};
 const draw=v=>`<svg viewBox="0 0 220 230" aria-hidden="true">${body(v,PV)}</svg>`;
 /* ---- cotas direto no desenho ---- */
@@ -809,14 +838,14 @@ $('b-copy').addEventListener('click',async()=>{
 });
 /* Folhas A4 em pé, fundo branco: 4 vãos por folha (2 x 2), depois a lista de medidas e as fotos (6 por folha).
    Cada folha vira uma imagem nítida; todas juntas viram um PDF, que o WhatsApp manda como documento, sem comprimir. */
-const PW={mag:'#b0179f',cy:'#0f8f9c',ink:'#1b1f24',mut:'#68717d',warn:'#c25e00',font:'Arial Narrow,Arial,Helvetica,sans-serif',box:'#f3f5f7',line:'#c9cfd7'};
+const PW={mag:'#b0179f',cy:'#0f8f9c',ink:'#1b1f24',mut:'#68717d',warn:'#c25e00',ok:'#2e8b4f',font:'Arial Narrow,Arial,Helvetica,sans-serif',box:'#f3f5f7',line:'#c9cfd7'};
 const PG={w:595,h:842,m:22,top:84,px:2000};
 /* quadrinho embaixo do desenho: local, modelo, vidro, cor, puxador e rodapé (só o que foi preenchido) */
 const LADO={E:'esquerdo',D:'direito',A:'os dois lados'};
 function linhasQuadro(v){
   const r=[],M=v.mo&&MODN[v.mo];
   if(v.lo)r.push(['Local',v.lo]);
-  if(M)r.push(['Modelo',M.g,M.s]);
+  if(M&&v.mo!=='LIVRE')r.push(['Modelo',M.g,M.s]);
   if(num(v.rb))r.push(['Rebaixo',fmt(v.rb)]);
   if(v.vi)r.push(['Vidro',v.vi]);
   if(v.cm)r.push(['Cor',v.cm]);
@@ -1310,7 +1339,8 @@ function fim(a,x,y){
   return {p:[snapG(x),snapG(y)]};
 }
 let ultimo='',onMuda=null;
-function salvaHist(){hist.push(JSON.stringify({L,T}));if(hist.length>60)hist.shift()}
+let C=[],cotaModo=0,cp1=null,edC=-1;
+function salvaHist(){hist.push(JSON.stringify({L,T,C}));if(hist.length>60)hist.shift()}
 
 cv.addEventListener('pointerdown',e=>{
   if($('dl-ed'))return;
@@ -1320,6 +1350,9 @@ cv.addEventListener('pointerdown',e=>{
     arr=null;const [a,b]=[...toques.values()];
     pinca={d0:Math.hypot(b[0]-a[0],b[1]-a[1])||1,m0:[(a[0]+b[0])/2,(a[1]+b[1])/2],s0:V.s,tx0:V.tx,ty0:V.ty};desenha();return}
   if(toques.size>2)return;
+  if(cotaModo){arr={cotaTap:1,x0:x,y0:y,mov:false};return}
+  const cd=e.target.closest&&e.target.closest('.cta');
+  if(cd){arr={cd:+cd.dataset.i,x0:x,y0:y,mov:false,salvo:false};return}
   const et=e.target.closest&&e.target.closest('.etq');
   if(et){const i=+et.dataset.i,w=toW(x,y);arr={etq:i,dx:T[i].x-w[0],dy:T[i].y-w[1],x0:x,y0:y,mov:false,salvo:false};return}
   arr={pts:[[x,y]],mov:false,t:e.target};
@@ -1329,6 +1362,9 @@ cv.addEventListener('pointermove',e=>{
   if(pinca&&toques.size>=2){const [a,b]=[...toques.values()],d=Math.hypot(b[0]-a[0],b[1]-a[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
     const ns=Math.min(8,Math.max(.25,pinca.s0*d/pinca.d0)),wx=(pinca.m0[0]-pinca.tx0)/pinca.s0,wy=(pinca.m0[1]-pinca.ty0)/pinca.s0;
     V={s:ns,tx:m[0]-wx*ns,ty:m[1]-wy*ns};desenha();return}
+  if(arr&&arr.cotaTap){const [x,y]=pos(e);if(Math.hypot(x-arr.x0,y-arr.y0)>10)arr.mov=true;return}
+  if(arr&&arr.cd!=null){const [x,y]=pos(e);if(!arr.mov&&Math.hypot(x-arr.x0,y-arr.y0)<8)return;
+    if(!arr.salvo){salvaHist();arr.salvo=true}arr.mov=true;const c=C[arr.cd],g=cgeo(c),w=toW(x,y);c.o=(w[0]-g.mx)*g.nx+(w[1]-g.my)*g.ny;desenha();return}
   if(arr&&arr.etq!=null){const [x,y]=pos(e);if(!arr.mov&&Math.hypot(x-arr.x0,y-arr.y0)<8)return;
     if(!arr.salvo){salvaHist();arr.salvo=true}arr.mov=true;const w=toW(x,y);T[arr.etq].x=w[0]+arr.dx;T[arr.etq].y=w[1]+arr.dy;desenha();return}
   if(!arr)return;const [x,y]=pos(e),p0=arr.pts[0];
@@ -1338,6 +1374,8 @@ cv.addEventListener('pointermove',e=>{
 cv.addEventListener('pointerup',e=>{
   toques.delete(e.pointerId);if(toques.size<2)pinca=null;
   if(!arr)return;const a=arr;arr=null;
+  if(a.cotaTap){if(!a.mov)pegaPonto(a.x0,a.y0);return}
+  if(a.cd!=null){if(!a.mov)abreCotaP(a.cd);else desenha();return}
   if(a.etq!=null){if(!a.mov)abreEtq(a.etq);else desenha();return}
   if(!a.mov){ // toque: seleciona linha ou abre a medida
     const s=a.t.closest&&(a.t.closest('.slot')||a.t.closest('.slot-t'));if(s){abreSlot(+s.dataset.i,s.dataset.s);return}
@@ -1463,6 +1501,8 @@ let desenha=function(){
   pontos().forEach(([x,y])=>{s+=`<circle class="pt" cx="${x}" cy="${y}" r="3.5"/>`});
   S.forEach((l,i)=>{s+=cota(l,i,'a')+cota(l,i,'b')});
   S.forEach((l,i)=>{s+=`<line class="hit" data-i="${i}" x1="${l.x1}" y1="${l.y1}" x2="${l.x2}" y2="${l.y2}"/>`});
+  C.forEach((c,i)=>{s+=cotaP(c,i)});
+  if(cp1){const x=cp1[0]*V.s+V.tx,y=cp1[1]*V.s+V.ty;s+=`<circle class="pend" style="stroke:#7ee0a0" cx="${x}" cy="${y}" r="10"/><circle cx="${x}" cy="${y}" r="4" fill="#7ee0a0"/>`}
   T.forEach((t,i)=>{const x=t.x*V.s+V.tx,y=t.y*V.s+V.ty,l1=t.t||'',l2=t.m||'',w=Math.max(l1.length,l2.length)*7.6+22,h=l1&&l2?40:24;
     s+=`<g class="etq" data-i="${i}"${t.r?` transform="rotate(-90 ${x} ${y})"`:''}><rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="6"/>`+(l1?`<text x="${x}" y="${l2?y-8:y}" class="et1">${esc(l1)}</text>`:'')+(l2?`<text x="${x}" y="${l1?y+9:y}" class="et2">${esc(l2)}</text>`:'')+'</g>'});
   if(pend){const x=pend[0]*V.s+V.tx,y=pend[1]*V.s+V.ty;s+=`<circle class="pend" cx="${x}" cy="${y}" r="10"/><circle cx="${x}" cy="${y}" r="4" fill="#ffd166"/>`}
@@ -1471,7 +1511,7 @@ let desenha=function(){
   cv.innerHTML=s;
   cv.querySelectorAll('.slot').forEach(n=>cv.appendChild(n));
   $('dl-ctx').hidden=!SS.length||!!$('dl-ed');{const on=SS.length>0&&SS.every(k=>L[k].tr);$('dl-b-tr').classList.toggle('on',on)}$('dl-b-undo').disabled=!hist.length;
-  $('dl-dica').textContent=SS.length>1?`${SS.length} linhas selecionadas · toque fora para soltar`:pend&&!SS.length?'Toque para puxar a próxima linha · no ponto amarelo para parar':sel<0?'Desenhe com o dedo ou toque ponto a ponto · dois dedos: zoom':'Toque no + para pôr a medida (azul fora, amarelo dentro)';
+  $('dl-dica').textContent=cotaModo===1?'Cota: toque no primeiro ponto (ponta ou em cima de uma linha)':cotaModo===2?'Cota: agora toque no segundo ponto':SS.length>1?`${SS.length} linhas selecionadas · toque fora para soltar`:pend&&!SS.length?'Toque para puxar a próxima linha · no ponto amarelo para parar':sel<0?'Desenhe com o dedo ou toque ponto a ponto · dois dedos: zoom':'Toque no + para pôr a medida (azul fora, amarelo dentro)';
 }
 
 function abreSlot(i,lado){
@@ -1479,19 +1519,73 @@ function abreSlot(i,lado){
   const l=toS(L[i]),g=geo(l,lado),r=wrap.getBoundingClientRect(),m=cv.getScreenCTM();
   const px=(l.x1+l.x2)/2+g.nx*40,py=(l.y1+l.y2)/2+g.ny*40;
   const inp=document.createElement('input');inp.className='ed';inp.id='dl-ed';inp.inputMode='decimal';inp.enterKeyHint='done';
-  inp.style.background=lado==='b'?'#ffd166':'#18c8d6';inp.value=l[lado];inp.placeholder=lado==='b'?'dentro':'fora';
+  inp.style.background=lado==='b'?'#ffd166':'#18c8d6';inp.value=l[lado];
   const sx=px*m.a+m.e-r.left,sy=py*m.d+m.f-r.top;
   inp.style.left=Math.min(Math.max(sx,55),r.width-55)+'px';inp.style.top=Math.min(Math.max(sy,26),r.height-26)+'px';
   wrap.appendChild(inp);inp.focus();inp.select();edSlot={i,lado};
   inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();fechaEd();zera();desenha()}});
   inp.addEventListener('blur',()=>setTimeout(()=>{if($('dl-ed')===inp){fechaEd();zera();desenha()}},120));
 }
+/* ---- cotas entre dois pontos ---- */
+function cgeo(c){ // em coordenadas do desenho
+  const mx0=(c.x1+c.x2)/2,my0=(c.y1+c.y2)/2;let ux,uy;
+  if(c.t==='h'){ux=1;uy=0}else if(c.t==='v'){ux=0;uy=1}else{const d=Math.hypot(c.x2-c.x1,c.y2-c.y1)||1;ux=(c.x2-c.x1)/d;uy=(c.y2-c.y1)/d}
+  let nx=-uy,ny=ux;if(c.t==='h'){nx=0;ny=-1}else if(c.t==='v'){nx=-1;ny=0}
+  const lx=mx0+nx*c.o,ly=my0+ny*c.o,pr=(x,y)=>{const t=(x-lx)*ux+(y-ly)*uy;return [lx+ux*t,ly+uy*t]};
+  const A=pr(c.x1,c.y1),B=pr(c.x2,c.y2);return {ux,uy,nx,ny,A,B,mx:mx0,my:my0}
+}
+function cotaP(c,i){
+  const g=cgeo(c),P=(x,y)=>[x*V.s+V.tx,y*V.s+V.ty],p1=P(c.x1,c.y1),p2=P(c.x2,c.y2),A=P(...g.A),B=P(...g.B);
+  const sg=c.o>=0?1:-1,nx=g.nx*sg,ny=g.ny*sg,gap=4,ext=5,f=n=>n.toFixed(1);
+  let s='';
+  const e1=Math.hypot(A[0]-p1[0],A[1]-p1[1]),e2=Math.hypot(B[0]-p2[0],B[1]-p2[1]);
+  if(verLc){
+    if(e1>gap+1)s+=`<path class="cdim" d="M${f(p1[0]+nx*gap)} ${f(p1[1]+ny*gap)}L${f(A[0]+nx*ext)} ${f(A[1]+ny*ext)}"/>`;
+    if(e2>gap+1)s+=`<path class="cdim" d="M${f(p2[0]+nx*gap)} ${f(p2[1]+ny*gap)}L${f(B[0]+nx*ext)} ${f(B[1]+ny*ext)}"/>`;
+    const t=4,tk=(x,y)=>`M${f(x-(g.ux+nx)*t)} ${f(y-(g.uy+ny)*t)}L${f(x+(g.ux+nx)*t)} ${f(y+(g.uy+ny)*t)}`;
+    s+=`<path class="cdim" d="M${f(A[0])} ${f(A[1])}L${f(B[0])} ${f(B[1])}${tk(A[0],A[1])}${tk(B[0],B[1])}"/>`;
+  }
+  let ang=Math.atan2(B[1]-A[1],B[0]-A[0])*180/Math.PI;if(ang>90)ang-=180;if(ang<=-90)ang+=180;
+  const mx=(A[0]+B[0])/2+nx*9,my=(A[1]+B[1])/2+ny*9;
+  s+=`<g class="cta" data-i="${i}"><rect x="${f(mx-26)}" y="${f(my-12)}" width="52" height="24" fill="transparent" transform="rotate(${f(ang)} ${f(mx)} ${f(my)})"/><text class="ctx2" transform="translate(${f(mx)} ${f(my)}) rotate(${f(ang)})">${esc(c.v||'?')}</text></g>`;
+  return s;
+}
+function pontoPerto(x,y){ // ponta de linha; senão, ponto em cima de uma linha
+  const g=grudaPonto(x,y);if(g)return g;
+  let best=null,bd=22;
+  L.map(toS).forEach(l=>{const dx=l.x2-l.x1,dy=l.y2-l.y1,L2=dx*dx+dy*dy||1;let t=((x-l.x1)*dx+(y-l.y1)*dy)/L2;t=Math.max(0,Math.min(1,t));
+    const px=l.x1+dx*t,py=l.y1+dy*t,d=Math.hypot(px-x,py-y);if(d<bd){bd=d;best=[px,py]}});
+  return best||[x,y];
+}
+function pegaPonto(x,y){
+  const p=pontoPerto(x,y),w=toW(p[0],p[1]);
+  if(!cp1){cp1=w;cotaModo=2;desenha();return}
+  const dx=Math.abs(w[0]-cp1[0]),dy=Math.abs(w[1]-cp1[1]);
+  if(Math.hypot(dx,dy)*V.s<8){cp1=null;cotaModo=1;desenha();return}
+  const t=dy<dx*.25?'h':dx<dy*.25?'v':'a',k=24/V.s;
+  let o=k;if(t==='h')o=(cp1[1]+w[1])/2-(Math.min(cp1[1],w[1])-k);else if(t==='v')o=(cp1[0]+w[0])/2-(Math.min(cp1[0],w[0])-k);
+  salvaHist();C.push({x1:cp1[0],y1:cp1[1],x2:w[0],y2:w[1],t,o,v:''});
+  cp1=null;cotaModo=0;$('dl-b-cota').classList.remove('on');desenha();abreCotaP(C.length-1);
+}
+function abreCotaP(i){
+  fechaEd();zera();edC=i;desenha();
+  const c=C[i],g=cgeo(c),r=wrap.getBoundingClientRect(),m=cv.getScreenCTM(),sg=c.o>=0?1:-1;
+  const px=((g.A[0]+g.B[0])/2+g.nx*sg*(30/V.s))*V.s+V.tx,py=((g.A[1]+g.B[1])/2+g.ny*sg*(30/V.s))*V.s+V.ty;
+  const inp=document.createElement('input');inp.className='ed';inp.id='dl-ed';inp.inputMode='decimal';inp.enterKeyHint='done';
+  inp.style.background='#7ee0a0';inp.value=c.v||'';
+  const sx=px*m.a+m.e-r.left,sy=py*m.d+m.f-r.top;
+  inp.style.left=Math.min(Math.max(sx,55),r.width-55)+'px';inp.style.top=Math.min(Math.max(sy,26),r.height-26)+'px';
+  wrap.appendChild(inp);inp.focus();inp.select();
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();fechaEd();zera();desenha()}});
+  inp.addEventListener('blur',()=>setTimeout(()=>{if($('dl-ed')===inp){fechaEd();zera();desenha()}},120));
+}
 /* depois de cada ação, volta à estaca zero: nada selecionado */
 function zera(){SS=[];sel=-1;pend=null}
-function fechaEd(){const i=$('dl-ed');if(!i)return;if(edSlot&&L[edSlot.i]){const v=i.value.trim().replace(',','.');if(v!==L[edSlot.i][edSlot.lado]){salvaHist();L[edSlot.i][edSlot.lado]=v}}i.remove();edSlot=null}
+function fechaEd(){const i=$('dl-ed');if(!i)return;if(edC>=0){const c=C[edC],v=i.value.trim().replace(',','.');if(c){if(!v){salvaHist();C.splice(edC,1)}else if(v!==c.v){salvaHist();c.v=v}}edC=-1;i.remove();return}if(edSlot&&L[edSlot.i]){const v=i.value.trim().replace(',','.');if(v!==L[edSlot.i][edSlot.lado]){salvaHist();L[edSlot.i][edSlot.lado]=v}}i.remove();edSlot=null}
 
+$('dl-b-cota').onclick=()=>{fechaEd();zera();cp1=null;cotaModo=cotaModo?0:1;$('dl-b-cota').classList.toggle('on',!!cotaModo);desenha()};
 $('dl-b-ang').onclick=()=>{trava=!trava;$('dl-b-ang').classList.toggle('on',trava)};
-$('dl-b-undo').onclick=()=>{fechaEd();pend=null;if(!hist.length)return;{const h=JSON.parse(hist.pop());L=h.L;T=h.T||[]}SS=[];sel=-1;selT=-1;desenha()};
+$('dl-b-undo').onclick=()=>{fechaEd();pend=null;if(!hist.length)return;{const h=JSON.parse(hist.pop());L=h.L;T=h.T||[];C=h.C||[]}SS=[];sel=-1;selT=-1;desenha()};
 function grupo(){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;SS.forEach(k=>{const l=L[k];x0=Math.min(x0,l.x1,l.x2);x1=Math.max(x1,l.x1,l.x2);y0=Math.min(y0,l.y1,l.y2);y1=Math.max(y1,l.y1,l.y2)});return [(x0+x1)/2,(y0+y1)/2]}
 $('dl-b-tr').onclick=()=>{fechaEd();if(!SS.length)return;salvaHist();const v=!SS.every(k=>L[k].tr);SS.forEach(k=>L[k].tr=v);zera();desenha()};
 $('dl-b-rot').onclick=()=>{fechaEd();if(!SS.length)return;salvaHist();const [cx,cy]=grupo(),r=(x,y)=>[cx-(y-cy),cy+(x-cx)];
@@ -1502,11 +1596,11 @@ $('dl-b-dup').onclick=()=>{fechaEd();if(!SS.length)return;salvaHist();const o=30
   SS.forEach(k=>{const l=L[k];L.push({...l,x1:l.x1+o,y1:l.y1+o,x2:l.x2+o,y2:l.y2+o});nv.push(L.length-1)});zera();desenha()};
 $('dl-b-inv').onclick=()=>{fechaEd();if(!SS.length)return;salvaHist();SS.forEach(k=>{const l=L[k];[l.a,l.b]=[l.b,l.a]});zera();desenha()};
 $('dl-b-del').onclick=()=>{fechaEd();pend=null;if(!SS.length)return;salvaHist();[...SS].sort((a,b)=>b-a).forEach(k=>L.splice(k,1));SS=[];sel=-1;desenha()};
-$('dl-b-clr').onclick=async()=>{$('dl-menu').hidden=true;if(!(L.length||T.length))return;if(!await confirma('Limpar o desenho?','Todas as linhas, medidas e textos deste vão serão apagados. Dá para voltar com Desfazer.','Limpar'))return;fechaEd();pend=null;if(!L.length&&!T.length)return;salvaHist();L=[];T=[];SS=[];sel=-1;selT=-1;desenha()};
+$('dl-b-clr').onclick=async()=>{$('dl-menu').hidden=true;if(!(L.length||T.length||C.length))return;if(!await confirma('Limpar o desenho?','Todas as linhas, medidas e textos deste vão serão apagados. Dá para voltar com Desfazer.','Limpar'))return;fechaEd();pend=null;if(!L.length&&!T.length&&!C.length)return;salvaHist();L=[];T=[];C=[];SS=[];sel=-1;selT=-1;desenha()};
 $('dl-b-lc').onclick=()=>{verLc=!verLc;$('dl-b-lc').classList.toggle('on',verLc);desenha()};
 $('dl-b-med').onclick=()=>{verMed=!verMed;$('dl-b-med').classList.toggle('on',verMed);desenha()};
-function ajusta(){if(!L.length&&!T.length){V={s:1,tx:0,ty:0};desenha();return}
-  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;T.forEach(t=>{x0=Math.min(x0,t.x);x1=Math.max(x1,t.x);y0=Math.min(y0,t.y);y1=Math.max(y1,t.y)});L.forEach(l=>{x0=Math.min(x0,l.x1,l.x2);x1=Math.max(x1,l.x1,l.x2);y0=Math.min(y0,l.y1,l.y2);y1=Math.max(y1,l.y1,l.y2)});
+function ajusta(){if(!L.length&&!T.length&&!C.length){V={s:1,tx:0,ty:0};desenha();return}
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;C.forEach(c=>{x0=Math.min(x0,c.x1,c.x2);x1=Math.max(x1,c.x1,c.x2);y0=Math.min(y0,c.y1,c.y2);y1=Math.max(y1,c.y1,c.y2)});T.forEach(t=>{x0=Math.min(x0,t.x);x1=Math.max(x1,t.x);y0=Math.min(y0,t.y);y1=Math.max(y1,t.y)});L.forEach(l=>{x0=Math.min(x0,l.x1,l.x2);x1=Math.max(x1,l.x1,l.x2);y0=Math.min(y0,l.y1,l.y2);y1=Math.max(y1,l.y1,l.y2)});
   const W=wrap.clientWidth,H=wrap.clientHeight,M=Math.min(70,H*.14),bw=Math.max(x1-x0,1),bh=Math.max(y1-y0,1);
   const ns=Math.min(8,Math.max(.25,Math.min((W-2*M)/bw,(H-2*M)/bh)));V={s:ns,tx:W/2-(x0+x1)/2*ns,ty:H/2-(y0+y1)/2*ns};desenha()}
 $('dl-b-fit').onclick=()=>{fechaEd();ajusta()};
@@ -1526,12 +1620,12 @@ $('dl-m-t').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(
 
 
 const _des=desenha;
-desenha=function(){_des();const j=JSON.stringify({L,T});if(j!==ultimo){ultimo=j;onMuda&&onMuda()}};
-function carrega(d){fechaEd();L=d&&d.L?JSON.parse(JSON.stringify(d.L)):[];T=d&&d.T?JSON.parse(JSON.stringify(d.T)):[];hist=[];SS=[];sel=-1;pend=null;arr=null;V={s:1,tx:0,ty:0};ultimo=JSON.stringify({L,T})}
+desenha=function(){_des();const j=JSON.stringify({L,T,C});if(j!==ultimo){ultimo=j;onMuda&&onMuda()}};
+function carrega(d){fechaEd();L=d&&d.L?JSON.parse(JSON.stringify(d.L)):[];T=d&&d.T?JSON.parse(JSON.stringify(d.T)):[];C=d&&d.C?JSON.parse(JSON.stringify(d.C)):[];hist=[];SS=[];sel=-1;pend=null;arr=null;cotaModo=0;cp1=null;V={s:1,tx:0,ty:0};ultimo=JSON.stringify({L,T,C})}
 function mostra(){if(L.length||T.length)ajusta();else desenha()}
 window.addEventListener('resize',()=>{if(wrap.clientWidth)_des()});
 function solta(){fechaEd();pend=null;SS=[];sel=-1;const m=$('dl-menu');if(m)m.hidden=true;_des()}
-return {carrega,mostra,solta,dados:()=>(L.length||T.length)?JSON.parse(JSON.stringify({L,T})):null,set muda(f){onMuda=f}};
+return {carrega,mostra,solta,dados:()=>(L.length||T.length||C.length)?JSON.parse(JSON.stringify({L,T,C})):null,set muda(f){onMuda=f}};
 })();
 DLE.muda=()=>{if(cur>=0&&selMo==='LIVRE')live()};
 render();
