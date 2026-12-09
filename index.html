@@ -215,6 +215,7 @@ input.m{color:var(--cy);text-align:right}
 #dlbox .dlmenu hr{border:0;border-top:1px solid #333b46;margin:4px 6px;width:auto}
 #dlbox .dlmenu .warn{color:#ff8a8a}
 #dlbox .ctx{left:50%;right:auto;transform:translateX(-50%);flex-wrap:nowrap;gap:2px;padding:4px}
+#dlbox .ctx button[hidden]{display:none}
 #dlbox .ctx button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:50px;min-height:50px;padding:4px 2px;border:0;background:transparent;font-size:11px;font-weight:600}
 #dlbox .ctx button:active{background:#2a313b}
 #dlbox .ctx button.on{color:var(--cy)}
@@ -234,6 +235,11 @@ input.m{color:var(--cy);text-align:right}
 .cbt{display:flex;gap:10px;justify-content:flex-end}
 .cbt button{min-height:44px;padding:0 18px}
 .cbt .perigo{background:#d64545;border-color:#d64545;color:#fff;font-weight:700}
+.hgd{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px;padding:8px 10px;border:1px solid #2f5b3f;background:rgba(126,224,160,.08);border-radius:10px;font-size:14px}
+.hgd span{flex:1;color:#7ee0a0;font-weight:700}
+.hgd small{color:var(--mut);flex-basis:100%}
+.hgd button{min-height:36px;font-size:14px}
+.hgd .lk{background:transparent;border-color:transparent;color:var(--mut);text-decoration:underline}
 </style>
 </head>
 <body>
@@ -246,6 +252,7 @@ input.m{color:var(--cy);text-align:right}
   <button id="b-menu" class="menu-b" aria-haspopup="true" aria-expanded="false" aria-label="Menu"><span></span><span></span><span></span></button>
   <div id="menu" class="menu" hidden role="menu">
     <button id="b-hist" role="menuitem">Histórico <span id="nh" class="qt"></span></button>
+    <button id="b-gd" role="menuitem" hidden>Conectar Google Drive</button>
     <button id="b-save" role="menuitem">Baixar PDF</button>
     <button id="b-wpp" role="menuitem" class="wpp">Enviar no WhatsApp</button>
     <button id="b-img" role="menuitem">Ver imagens</button>
@@ -294,7 +301,8 @@ input.m{color:var(--cy);text-align:right}
   <div id="dl-wrap"><svg id="dl-cv"></svg>
     <div class="ctx" id="dl-ctx" hidden>
       <button type="button" id="dl-b-rot"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg><span>Girar</span></button>
-      <button type="button" id="dl-b-esp"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18" stroke-dasharray="2 2.5"/><path d="M9 7 4 17h5zM15 7l5 10h-5z"/></svg><span>Espelhar</span></button>
+      <button type="button" id="dl-b-reta"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15 20 9" stroke-dasharray="2 3" opacity=".55"/><path d="M4 12h16"/><circle cx="4" cy="12" r="1.6" fill="currentColor"/><circle cx="20" cy="12" r="1.6" fill="currentColor"/></svg><span>Reta</span></button>
+      <button type="button" id="dl-b-esp" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18" stroke-dasharray="2 2.5"/><path d="M9 7 4 17h5zM15 7l5 10h-5z"/></svg><span>Espelhar</span></button>
       <button type="button" id="dl-b-tr"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h3M10 12h4M18 12h3"/></svg><span>Tracejar</span></button>
       <button type="button" id="dl-b-dup"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/></svg><span>Duplicar</span></button>
       <button type="button" id="dl-b-inv"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M7 4 4 7M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3"/></svg><span>Inverter</span></button>
@@ -384,7 +392,8 @@ input.m{color:var(--cy);text-align:right}
 </div>
 <div class="ov" id="hov" role="dialog" aria-label="Histórico">
   <div class="ovbar"><strong>Histórico</strong><span class="sp"></span><button id="h-x">Fechar</button></div>
-  <p class="ovtip">Só entra aqui o que você salvou com "Salvar medição". Ficam guardadas neste celular. "Abrir" coloca a medição na tela para ver, continuar ou mandar o PDF de novo; depois é só tocar em "Salvar medição" para guardar as mudanças.</p>
+  <div class="hgd" id="h-gd" hidden></div>
+  <p class="ovtip">Só entra aqui o que você salvou com "Salvar medição". Ficam guardadas neste celular e, com o Google Drive conectado, em todos os aparelhos. "Abrir" coloca a medição na tela para ver, continuar ou mandar o PDF de novo; depois é só tocar em "Salvar medição" para guardar as mudanças.</p>
   <div class="hlist" id="hlist"></div>
 </div>
 <div class="ov" id="mov" role="dialog" aria-label="Escolha o modelo">
@@ -1244,18 +1253,19 @@ $('b-hsave').addEventListener('click',()=>{
   if(!gravaHist())return;
   contaHist();limpaOrfas();
   const n=vaos.filter(v=>!isEmpty(v)).length;
-  toast('Salva: '+(h.cliente||'sem nome')+' ('+n+(n===1?' vão)':' vãos)'));
+  toast('Salva: '+(h.cliente||'sem nome')+' ('+n+(n===1?' vão)':' vãos)')+(gdOn&&ehSite?' · enviando para o Drive…':''));
+  gdVai(false);
 });
 function listaHist(){
   const L=$('hlist');
   if(!hist.length){L.innerHTML='<p class="hvazio">Nenhuma medição salva ainda. Use "Salvar medição" na tela principal.</p>';return}
   L.innerHTML=[...hist].sort((a,b)=>b.salvo-a.salvo).map(h=>{
     const n=h.vaos.filter(v=>!isEmpty(v)).length;
-    return `<div class="hitem${h.id===atual?' atual':''}"><div class="hi"><b>${esc(h.cliente||'Sem nome')}</b><small>${n} ${n===1?'vão':'vãos'} · salva em ${dataBR(h.salvo)}${h.id===atual?' · aberta agora':''}</small></div>`+
+    return `<div class="hitem${h.id===atual?' atual':''}"><div class="hi"><b>${esc(h.cliente||'Sem nome')}</b><small>${n} ${n===1?'vão':'vãos'} · salva em ${dataBR(h.salvo)}${h.id===atual?' · aberta agora':''}${gdOn?(h.gdSalvo===h.salvo?' · ☁ no Drive':' · ⏳ falta enviar'):''}</small></div>`+
       `<button class="pri" data-abre="${h.id}">Abrir</button><button class="warn" data-apaga="${h.id}">Excluir</button></div>`;
   }).join('');
 }
-$('b-hist').addEventListener('click',()=>{if(cur>=0){live();close()}listaHist();$('hov').classList.add('open')});
+$('b-hist').addEventListener('click',()=>{if(cur>=0){live();close()}listaHist();gdMarca();$('hov').classList.add('open');gdVai(false)});
 $('h-x').addEventListener('click',()=>$('hov').classList.remove('open'));
 function arma(b,txt,volta){if(b.dataset.arm)return true;b.dataset.arm=1;b.textContent=txt;setTimeout(()=>{if(b.isConnected){b.textContent=volta;delete b.dataset.arm}},3000);return false}
 function carregaFotos(ids){
@@ -1275,11 +1285,185 @@ $('hlist').addEventListener('click',async e=>{
     render();renderFotos();$('hov').classList.remove('open');toast('Aberta: '+(h.cliente||'sem nome'));
   }else if(ap){
     if(!arma(ap,'Toque de novo','Excluir'))return;
+    {const h=hist.find(x=>x.id===ap.dataset.apaga);if(h&&h.gd&&h.gd.pasta&&gdOn){gdDel.push(h.gd.pasta);try{localStorage.setItem('vaos-gdel',JSON.stringify(gdDel))}catch(e2){}}}
     hist=hist.filter(x=>x.id!==ap.dataset.apaga);
     if(atual===ap.dataset.apaga)setAtual(null);
-    gravaHist();contaHist();limpaOrfas();listaHist();toast('Medição excluída');
+    gravaHist();contaHist();limpaOrfas();listaHist();toast('Medição excluída');gdVai(false);
   }
 });
+
+/* ================= GOOGLE DRIVE: histórico em todos os aparelhos =================
+   Cada medição salva vira uma pasta em "Medição de vãos" no Google Drive da pessoa:
+     <cliente> - dd-mm-aaaa / medicao.json (dados + fotos reduzidas), <cliente> - dd-mm-aaaa.pdf, FOTOS/<vão>.jpg (originais)
+   Permissão "drive.file": o app só enxerga o que ele mesmo criou. */
+const GCID='986825588812-9fira9dphdt0h2kaha5itbssj7s01drj.apps.googleusercontent.com';
+const GSCOPE='https://www.googleapis.com/auth/drive.file';
+const GDAPI='https://www.googleapis.com/drive/v3/',GDUP='https://www.googleapis.com/upload/drive/v3/files';
+const ehSite=/^https?:$/.test(location.protocol)&&!/claude|usercontent/.test(location.hostname);
+let gdOn=false;try{gdOn=localStorage.getItem('vaos-gd')==='1'}catch(e){}
+let gtok=null;try{gtok=JSON.parse(localStorage.getItem('vaos-gtok'))}catch(e){}
+let gdDel=[];try{gdDel=JSON.parse(localStorage.getItem('vaos-gdel'))||[]}catch(e){}
+let tokCli=null,tokEspera=null,gdOcupado=false,gdRaiz=null;
+const tokOk=()=>gtok&&gtok.t&&gtok.exp>Date.now()+60000;
+function gdCarrega(){ /* script de login do Google (só no site, com internet) */
+  if(!ehSite||window.google&&google.accounts&&google.accounts.oauth2){gdIniciaCli();return}
+  if(document.getElementById('gsi'))return;
+  const sc=document.createElement('script');sc.id='gsi';sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.onload=gdIniciaCli;document.head.appendChild(sc);
+}
+function gdIniciaCli(){
+  if(tokCli||!(window.google&&google.accounts&&google.accounts.oauth2))return;
+  tokCli=google.accounts.oauth2.initTokenClient({client_id:GCID,scope:GSCOPE,
+    callback:r=>{const w=tokEspera;tokEspera=null;
+      if(r&&r.access_token){gtok={t:r.access_token,exp:Date.now()+(+r.expires_in||3600)*1000};try{localStorage.setItem('vaos-gtok',JSON.stringify(gtok))}catch(e){}w&&w.res(gtok.t)}
+      else w&&w.rej(new Error('sem login'))},
+    error_callback:()=>{const w=tokEspera;tokEspera=null;w&&w.rej(new Error('login cancelado'))}});
+}
+/* precisa ser chamado direto no toque (o Google abre uma janelinha) */
+function gdToken(){
+  return new Promise((res,rej)=>{
+    if(tokOk())return res(gtok.t);
+    if(!navigator.onLine)return rej(new Error('offline'));
+    if(!tokCli){gdCarrega();return rej(new Error('carregando'))}
+    tokEspera={res,rej};
+    try{tokCli.requestAccessToken({prompt:gdOn?'':'consent'})}catch(e){tokEspera=null;rej(e)}
+  });
+}
+async function gd(path,op={}){
+  const r=await fetch(path.startsWith('http')?path:GDAPI+path,{...op,headers:{Authorization:'Bearer '+gtok.t,...(op.headers||{})}});
+  if(r.status===401){gtok=null;try{localStorage.removeItem('vaos-gtok')}catch(e){}throw new Error('auth')}
+  if(!r.ok){const e=new Error('drive '+r.status);e.status=r.status;throw e}
+  return r;
+}
+const gdJson=async(p,op)=>(await gd(p,op)).json();
+const qs=o=>Object.entries(o).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
+function corpo(meta,blob){ /* upload "multipart/related": metadados + arquivo */
+  const b='mv'+Math.random().toString(36).slice(2);
+  return {headers:{'Content-Type':'multipart/related; boundary='+b},
+    body:new Blob([`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n`,JSON.stringify(meta),`\r\n--${b}\r\nContent-Type: ${blob.type||'application/octet-stream'}\r\n\r\n`,blob,`\r\n--${b}--`])};
+}
+async function gdCria(meta,blob){const c=corpo(meta,blob);return (await gdJson(GDUP+'?uploadType=multipart&fields=id',{method:'POST',...c})).id}
+async function gdAtualiza(id,meta,blob){const c=corpo(meta,blob);await gd(GDUP+'/'+id+'?uploadType=multipart&fields=id',{method:'PATCH',...c})}
+async function gdPasta(nome,pai,props){
+  return (await gdJson('files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:nome,mimeType:'application/vnd.google-apps.folder',parents:pai?[pai]:undefined,appProperties:props})})).id;
+}
+async function gdPegaRaiz(){
+  if(gdRaiz)return gdRaiz;
+  const q="mimeType='application/vnd.google-apps.folder' and trashed=false and appProperties has { key='app' and value='mv-raiz' }";
+  const r=await gdJson('files?'+qs({q,fields:'files(id)',spaces:'drive'}));
+  gdRaiz=r.files&&r.files[0]?r.files[0].id:await gdPasta('Medição de vãos',null,{app:'mv-raiz'});
+  return gdRaiz;
+}
+const blobUrl=b=>new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=()=>res(null);f.readAsDataURL(b)});
+const idbPega=k=>new Promise(res=>{if(!db)return res(null);try{const rq=db.transaction('f').objectStore('f').get(k);rq.onsuccess=()=>res(rq.result||null);rq.onerror=()=>res(null)}catch(e){res(null)}});
+const dataNome=t=>{const d=new Date(t);return [d.getDate(),d.getMonth()+1,d.getFullYear()].map(n=>String(n).padStart(2,'0')).join('-')};
+/* manda uma medição salva para o Drive (cria ou atualiza) */
+async function gdEnvia(h,pdf){
+  const nome=limpa(h.cliente||'Sem nome')+' - '+dataNome(h.criado);
+  h.gd=h.gd||{};
+  const raiz=await gdPegaRaiz();
+  if(h.gd.pasta){try{await gd('files/'+h.gd.pasta+'?fields=id',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:nome})})}catch(e){if(e.status===404)h.gd={};else throw e}}
+  if(!h.gd.pasta){h.gd={pasta:await gdPasta(nome,raiz,{app:'mv',hid:h.id})}}
+  const fotos={};for(const v of h.vaos){const b=await idbPega(v.id);if(b)fotos[v.id]=await blobUrl(b)}
+  const dados=new Blob([JSON.stringify({v:1,id:h.id,cliente:h.cliente,criado:h.criado,salvo:h.salvo,vaos:h.vaos,fotos})],{type:'application/json'});
+  const props={app:'mv',hid:h.id,salvo:String(h.salvo),cliente:(h.cliente||'').slice(0,100)};
+  if(h.gd.json){try{await gdAtualiza(h.gd.json,{appProperties:props},dados)}catch(e){if(e.status===404)h.gd.json=null;else throw e}}
+  if(!h.gd.json)h.gd.json=await gdCria({name:'medicao.json',parents:[h.gd.pasta],appProperties:props},dados);
+  if(pdf){
+    if(h.gd.pdf){try{await gdAtualiza(h.gd.pdf,{name:nome+'.pdf'},pdf)}catch(e){if(e.status===404)h.gd.pdf=null;else throw e}}
+    if(!h.gd.pdf)h.gd.pdf=await gdCria({name:nome+'.pdf',parents:[h.gd.pasta]},pdf);
+  }
+  /* fotos originais, cada uma uma vez (de novo só se a foto mudou) */
+  h.gd.fotos=h.gd.fotos||{};
+  for(const [i,v] of h.vaos.entries()){
+    const o=await idbPega(v.id+'|orig')||await idbPega(v.id);if(!o)continue;
+    const marca=String(o.size),ja=h.gd.fotos[v.id];
+    if(ja&&ja[1]===marca)continue;
+    if(!h.gd.fotosPasta)h.gd.fotosPasta=await gdPasta('FOTOS',h.gd.pasta,{app:'mv-fotos'});
+    const nm=limpa(v.n||v.lo||('Vão '+(i+1)))+'.jpg';
+    let id=ja&&ja[0];
+    if(id){try{await gdAtualiza(id,{name:nm},o)}catch(e){if(e.status===404)id=null;else throw e}}
+    if(!id)id=await gdCria({name:nm,parents:[h.gd.fotosPasta]},o);
+    h.gd.fotos[v.id]=[id,marca];
+  }
+  h.gdSalvo=h.salvo;
+}
+/* traz uma medição do Drive para este aparelho */
+async function gdBaixa(f){
+  const d=JSON.parse(await (await gd('files/'+f.id+'?alt=media')).text());
+  for(const [vid,url] of Object.entries(d.fotos||{})){
+    if(!url)continue;const b=await (await fetch(url)).blob();await idbDo('readwrite',st=>st.put(b,vid)).catch(()=>{});
+  }
+  const pasta=(f.parents||[])[0];
+  const h={id:d.id,cliente:d.cliente||'',vaos:d.vaos||[],criado:d.criado||Date.now(),salvo:d.salvo||Date.now(),gd:{pasta,json:f.id},gdSalvo:d.salvo};
+  h.snap=JSON.stringify({c:(h.cliente||'').trim(),v:h.vaos.filter(v=>!isEmpty(v))});
+  const i=hist.findIndex(x=>x.id===h.id);if(i>=0){h.gd={...hist[i].gd,...h.gd};hist[i]=h}else hist.push(h);
+}
+/* sincroniza tudo: manda o que falta, apaga o que foi excluído, traz o que veio de outro aparelho */
+async function gdSincroniza(avisa){
+  if(gdOcupado||!gdOn||!tokOk())return;gdOcupado=true;gdMarca();
+  let novos=0,env=0;
+  try{
+    for(const id of [...gdDel]){try{await gd('files/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})})}catch(e){if(e.status!==404)throw e}gdDel=gdDel.filter(x=>x!==id)}
+    try{localStorage.setItem('vaos-gdel',JSON.stringify(gdDel))}catch(e){}
+    const enviados=new Set();
+    for(const h of hist)if(h.gdSalvo!==h.salvo){await gdEnvia(h,h.id===atual&&!sujo()?(await pegarPronto()).pdf:null);env++;enviados.add(h.id);gravaHist()}
+    const q="name='medicao.json' and trashed=false and appProperties has { key='app' and value='mv' }";
+    let lista=[],tok='';
+    do{const r=await gdJson('files?'+qs({q,fields:'nextPageToken,files(id,parents,appProperties)',spaces:'drive',pageSize:1000,...(tok?{pageToken:tok}:{})}));lista=lista.concat(r.files||[]);tok=r.nextPageToken||''}while(tok);
+    const remotos=new Set();
+    for(const f of lista){
+      const p=f.appProperties||{},hid=p.hid;if(!hid)continue;remotos.add(hid);
+      const l=hist.find(x=>x.id===hid),s=+p.salvo||0;
+      if(!l||(l.salvo<s&&l.gdSalvo===l.salvo)){await gdBaixa(f);novos++}
+    }
+    /* excluída em outro aparelho: some daqui também (menos a que está aberta e mudada) */
+    const antes=hist.length,sairam=[];
+    for(const h of hist){
+      if(!(h.gd&&h.gd.json&&!remotos.has(h.id)&&h.gdSalvo===h.salvo&&!enviados.has(h.id)&&!(h.id===atual&&sujo())))continue;
+      /* confere direto no Drive antes de tirar daqui (a lista do Drive pode demorar a mostrar o que acabou de ser criado) */
+      try{const f=await gdJson('files/'+h.gd.json+'?fields=trashed');if(f.trashed)sairam.push(h.id)}catch(e){if(e.status===404)sairam.push(h.id);else throw e}
+    }
+    hist=hist.filter(h=>!sairam.includes(h.id));
+    if(atual&&!hist.some(h=>h.id===atual))setAtual(null);
+    gravaHist();contaHist();if(hist.length!==antes)limpaOrfas();
+    if(avisa)toast(novos?`Google Drive: ${novos} ${novos===1?'medição trazida':'medições trazidas'}`:env?'Enviado para o Google Drive':'Google Drive em dia');
+  }catch(e){
+    if(avisa)toast(e.message==='auth'?'Entre no Google de novo':!navigator.onLine?'Sem internet: envia depois':'Não deu para falar com o Google Drive');
+  }finally{gdOcupado=false;gdMarca();if($('hov').classList.contains('open'))listaHist()}
+}
+/* chamado nos toques (Salvar, Histórico, Sincronizar): pede o login se precisar e sincroniza */
+function gdVai(avisa){
+  if(!gdOn||!ehSite)return;
+  if(tokOk()){gdSincroniza(avisa);return}
+  gdToken().then(()=>gdSincroniza(avisa)).catch(e=>{if(avisa&&e.message!=='carregando')toast(!navigator.onLine?'Sem internet: envia depois':'Não entrou no Google')});
+}
+function gdMarca(){
+  const b=$('b-gd');if(!b)return;
+  b.hidden=!ehSite;
+  b.textContent=!gdOn?'Conectar Google Drive':gdOcupado?'Sincronizando…':'Sincronizar Google Drive';
+  const s=$('h-gd');if(s){s.hidden=!ehSite;s.innerHTML=!gdOn?'<button type="button" id="h-gdc">Conectar Google Drive</button><small>para ver o histórico em todos os aparelhos</small>':`<span>☁ Google Drive ${gdOcupado?'sincronizando…':'conectado'}</span><button type="button" id="h-gds">Sincronizar</button><button type="button" id="h-gdx" class="lk">Desconectar</button>`}
+}
+function gdConecta(){
+  if(!ehSite){toast('Abra pelo app instalado para usar o Google Drive');return}
+  if(!navigator.onLine){toast('Precisa de internet para conectar');return}
+  if(!tokCli){gdCarrega();toast('Carregando o Google… toque de novo');return}
+  gdToken().then(()=>{gdOn=true;try{localStorage.setItem('vaos-gd','1')}catch(e){}gdMarca();toast('Google Drive conectado');gdSincroniza(true)}).catch(()=>toast('Não entrou no Google'));
+}
+function gdDesconecta(){
+  gdOn=false;try{localStorage.removeItem('vaos-gd');localStorage.removeItem('vaos-gtok')}catch(e){}
+  if(gtok&&window.google&&google.accounts&&google.accounts.oauth2)try{google.accounts.oauth2.revoke(gtok.t,()=>{})}catch(e){}
+  gtok=null;gdMarca();toast('Google Drive desconectado (o que já está lá continua lá)');
+}
+$('b-gd').addEventListener('click',()=>gdOn?gdVai(true):gdConecta());
+$('h-gd').addEventListener('click',e=>{
+  if(e.target.closest('#h-gdc'))gdConecta();
+  else if(e.target.closest('#h-gds'))gdVai(true);
+  else if(e.target.closest('#h-gdx'))confirma('Desconectar o Google Drive?','As medições que já estão no Drive continuam lá. Este aparelho para de enviar e de receber.','Desconectar').then(ok=>ok&&gdDesconecta());
+});
+window.addEventListener('online',()=>{if(gdOn&&tokOk())gdSincroniza(false)});
+if(ehSite&&navigator.onLine)gdCarrega();
+gdMarca();
+if(gdOn&&tokOk())setTimeout(()=>gdSincroniza(false),1500);
 
 idbOpen().then(d=>{db=d;return new Promise(res=>{const out=[];const rq=d.transaction('f').objectStore('f').openCursor();rq.onsuccess=()=>{const cu=rq.result;if(cu){out.push([cu.key,cu.value]);cu.continue()}else res(out)};rq.onerror=()=>res(out)})})
   .then(list=>{const ids=new Set(vaos.map(v=>v.id));list.forEach(([k,b])=>{if(ids.has(k))setFoto(k,b,false)});render();if(!fotosEl.hidden)renderFotos();preparar()})
@@ -1380,8 +1564,8 @@ cv.addEventListener('pointerup',e=>{
   if(!a.mov){ // toque: seleciona linha ou abre a medida
     const s=a.t.closest&&(a.t.closest('.slot')||a.t.closest('.slot-t'));if(s){abreSlot(+s.dataset.i,s.dataset.s);return}
     if(pend&&!SS.length&&grudaPonto(a.pts[0][0],a.pts[0][1])){toque(a.pts[0]);return} // fechar num ponto que já existe
-    const h=a.t.closest&&a.t.closest('.hit');
-    if(h){const k=+h.dataset.i;SS=SS.includes(k)?SS.filter(x=>x!==k):SS.concat(k);sel=SS.length===1?SS[0]:-1;pend=null;desenha();return}
+    const k=linhaPerto(a.pts[0][0],a.pts[0][1]);
+    if(k>=0){SS=SS.includes(k)?SS.filter(x=>x!==k):SS.concat(k);sel=SS.length===1?SS[0]:-1;pend=null;desenha();return}
     if(SS.length){SS=[];sel=-1;desenha();return}
     toque(a.pts[0]);return}
   const novas=alinha(a.pts);if(!novas.length){desenha();return}
@@ -1579,6 +1763,11 @@ function abreCotaP(i){
   inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();fechaEd();zera();desenha()}});
   inp.addEventListener('blur',()=>setTimeout(()=>{if($('dl-ed')===inp){fechaEd();zera();desenha()}},120));
 }
+/* acha a linha mais perto do toque (área de toque larga, sem depender de acertar o traço) */
+function linhaPerto(x,y){let best=-1,bd=30;
+  L.map(toS).forEach((l,i)=>{const dx=l.x2-l.x1,dy=l.y2-l.y1,L2=dx*dx+dy*dy||1;let t=((x-l.x1)*dx+(y-l.y1)*dy)/L2;t=Math.max(0,Math.min(1,t));
+    const d=Math.hypot(l.x1+dx*t-x,l.y1+dy*t-y);if(d<bd){bd=d;best=i}});
+  return best}
 /* depois de cada ação, volta à estaca zero: nada selecionado */
 function zera(){SS=[];sel=-1;pend=null}
 function fechaEd(){const i=$('dl-ed');if(!i)return;if(edC>=0){const c=C[edC],v=i.value.trim().replace(',','.');if(c){if(!v){salvaHist();C.splice(edC,1)}else if(v!==c.v){salvaHist();c.v=v}}edC=-1;i.remove();return}if(edSlot&&L[edSlot.i]){const v=i.value.trim().replace(',','.');if(v!==L[edSlot.i][edSlot.lado]){salvaHist();L[edSlot.i][edSlot.lado]=v}}i.remove();edSlot=null}
@@ -1590,6 +1779,14 @@ function grupo(){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;SS.forEach(k=>{const l=L[k];x
 $('dl-b-tr').onclick=()=>{fechaEd();if(!SS.length)return;salvaHist();const v=!SS.every(k=>L[k].tr);SS.forEach(k=>L[k].tr=v);zera();desenha()};
 $('dl-b-rot').onclick=()=>{fechaEd();if(!SS.length)return;salvaHist();const [cx,cy]=grupo(),r=(x,y)=>[cx-(y-cy),cy+(x-cx)];
   SS.forEach(k=>{const l=L[k];[l.x1,l.y1]=r(l.x1,l.y1);[l.x2,l.y2]=r(l.x2,l.y2)});zera();desenha()};
+/* deixa a linha reta (deitada ou em pé) e leva junto as linhas que estavam emendadas nela */
+$('dl-b-reta').onclick=()=>{fechaEd();if(!SS.length)return;salvaHist();
+  const perto=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])<0.5;
+  SS.forEach(k=>{const l=L[k],p1=[l.x1,l.y1],p2=[l.x2,l.y2],dx=Math.abs(l.x2-l.x1),dy=Math.abs(l.y2-l.y1);let q1,q2;
+    if(dx>=dy){const y=(l.y1+l.y2)/2;q1=[l.x1,y];q2=[l.x2,y]}else{const x=(l.x1+l.x2)/2;q1=[x,l.y1];q2=[x,l.y2]}
+    L.forEach(o=>{if(perto([o.x1,o.y1],p1)){o.x1=q1[0];o.y1=q1[1]}else if(perto([o.x1,o.y1],p2)){o.x1=q2[0];o.y1=q2[1]}
+      if(perto([o.x2,o.y2],p1)){o.x2=q1[0];o.y2=q1[1]}else if(perto([o.x2,o.y2],p2)){o.x2=q2[0];o.y2=q2[1]}})});
+  zera();desenha()};
 $('dl-b-esp').onclick=()=>{fechaEd();if(!SS.length)return;salvaHist();const [cx]=grupo(); // espelha na vertical que passa pelo meio da seleção
   SS.forEach(k=>{const l=L[k];l.x1=2*cx-l.x1;l.x2=2*cx-l.x2;[l.a,l.b]=[l.b,l.a]});zera();desenha()};
 $('dl-b-dup').onclick=()=>{fechaEd();if(!SS.length)return;salvaHist();const o=30/V.s,nv=[];
